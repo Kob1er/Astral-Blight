@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "astralblight:block/blighted_chest_front",
+    "side": "astralblight:block/blighted_chest_side",
+    "top": "astralblight:block/blighted_chest_top"
+  }
+}

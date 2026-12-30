@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "astralblight:block/blighted_furnace_front",
+    "side": "astralblight:block/blighted_mass",
+    "top": "astralblight:block/blighted_mass"
+  }
+}

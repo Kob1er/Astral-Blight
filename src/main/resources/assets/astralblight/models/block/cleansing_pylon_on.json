@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "astralblight:block/cleansing_pylon_top",
+    "side": "astralblight:block/cleansing_pylon_on"
+  }
+}

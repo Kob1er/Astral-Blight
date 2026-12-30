@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "astralblight:block/blighted_mass",
+    "north": "astralblight:block/blighted_chest_side",
+    "south": "astralblight:block/blighted_chest_side",
+    "east": "astralblight:block/blighted_mass",
+    "west": "astralblight:block/blighted_mass",
+    "up": "astralblight:block/blighted_crafting_table_top",
+    "down": "astralblight:block/blighted_mass"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "astralblight:block/spore_analyzer_top",
+    "side": "astralblight:block/spore_analyzer_side",
+    "bottom": "astralblight:block/spore_analyzer_bottom"
+  }
+}

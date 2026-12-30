@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_glass_pane_side",
+  "textures": {
+    "edge": "astralblight:block/blighted_mass",
+    "pane": "astralblight:block/blighted_glass"
+  }
+}
