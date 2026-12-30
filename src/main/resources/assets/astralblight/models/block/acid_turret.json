@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "astralblight:block/acid_turret_top",
+    "side": "astralblight:block/acid_turret_side",
+    "bottom": "astralblight:block/acid_turret_bottom"
+  }
+}
