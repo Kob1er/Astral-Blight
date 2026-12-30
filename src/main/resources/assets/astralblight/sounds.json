@@ -1,0 +1,208 @@
+{
+  "ambient.blight_hum": {
+    "subtitle": "subtitles.astralblight.blight_hum",
+    "sounds": [
+      "astralblight:ambient/blight_hum"
+    ]
+  },
+  "ambient.blight_crunch": {
+    "subtitle": "subtitles.astralblight.blight_crunch",
+    "sounds": [
+      "astralblight:ambient/blight_crunch"
+    ]
+  },
+  "ambient.heartbeat": {
+    "subtitle": "subtitles.astralblight.heartbeat",
+    "sounds": [
+      "astralblight:ambient/heartbeat"
+    ]
+  },
+  "ambient.whisper": {
+    "subtitle": "subtitles.astralblight.whisper",
+    "sounds": [
+      "astralblight:ambient/whisper"
+    ]
+  },
+  "ambient.scream": {
+    "subtitle": "subtitles.astralblight.scream",
+    "sounds": [
+      "astralblight:ambient/scream"
+    ]
+  },
+  "entity.scout_ambient": {
+    "subtitle": "subtitles.astralblight.scout_ambient",
+    "sounds": [
+      "astralblight:entity/scout_ambient"
+    ]
+  },
+  "entity.scout_hurt": {
+    "subtitle": "subtitles.astralblight.scout_hurt",
+    "sounds": [
+      "astralblight:entity/scout_hurt1",
+      "astralblight:entity/scout_hurt2",
+      "astralblight:entity/scout_hurt3"
+    ]
+  },
+  "entity.scout_death": {
+    "subtitle": "subtitles.astralblight.scout_death",
+    "sounds": [
+      "astralblight:entity/scout_death"
+    ]
+  },
+  "entity.scout_spit": {
+    "subtitle": "subtitles.astralblight.scout_spit",
+    "sounds": [
+      "astralblight:entity/scout_spit"
+    ]
+  },
+  "entity.scout_step": {
+    "subtitle": "subtitles.astralblight.scout_step",
+    "sounds": [
+      "astralblight:entity/scout_step"
+    ]
+  },
+  "entity.reaper_ambient": {
+    "subtitle": "subtitles.astralblight.reaper_ambient",
+    "sounds": [
+      "astralblight:entity/reaper_ambient"
+    ]
+  },
+  "entity.reaper_hurt": {
+    "subtitle": "subtitles.astralblight.reaper_hurt",
+    "sounds": [
+      "astralblight:entity/reaper_hurt"
+    ]
+  },
+  "entity.reaper_death": {
+    "subtitle": "subtitles.astralblight.reaper_death",
+    "sounds": [
+      "astralblight:entity/reaper_death"
+    ]
+  },
+  "entity.reaper_step": {
+    "subtitle": "subtitles.astralblight.reaper_step",
+    "sounds": [
+      "astralblight:entity/reaper_step"
+    ]
+  },
+  "entity.spitter_ambient": {
+    "subtitle": "subtitles.astralblight.spitter_ambient",
+    "sounds": [
+      "astralblight:entity/spitter_ambient"
+    ]
+  },
+  "entity.spitter_hurt": {
+    "subtitle": "subtitles.astralblight.spitter_hurt",
+    "sounds": [
+      "astralblight:entity/spitter_hurt"
+    ]
+  },
+  "entity.spitter_death": {
+    "subtitle": "subtitles.astralblight.spitter_death",
+    "sounds": [
+      "astralblight:entity/spitter_death"
+    ]
+  },
+  "entity.strider_ambient": {
+    "subtitle": "subtitles.astralblight.strider_ambient",
+    "sounds": [
+      "astralblight:entity/strider_ambient"
+    ]
+  },
+  "entity.strider_hurt": {
+    "subtitle": "subtitles.astralblight.strider_hurt",
+    "sounds": [
+      "astralblight:entity/strider_hurt"
+    ]
+  },
+  "entity.strider_death": {
+    "subtitle": "subtitles.astralblight.strider_death",
+    "sounds": [
+      "astralblight:entity/strider_death"
+    ]
+  },
+  "entity.strider_teleport": {
+    "subtitle": "subtitles.astralblight.strider_teleport",
+    "sounds": [
+      "astralblight:entity/strider_teleport"
+    ]
+  },
+  "hive.awaken": {
+    "subtitle": "subtitles.astralblight.awaken",
+    "sounds": [
+      "astralblight:hive/awaken"
+    ]
+  },
+  "hive.horn": {
+    "subtitle": "subtitles.astralblight.horn",
+    "sounds": [
+      "astralblight:hive/horn"
+    ]
+  },
+  "hive.meteor_boom": {
+    "subtitle": "subtitles.astralblight.meteor_boom",
+    "sounds": [
+      "astralblight:hive/meteor_boom"
+    ]
+  },
+  "entity.grazer_ambient": {
+    "subtitle": "subtitles.astralblight.grazer_ambient",
+    "sounds": [
+      "astralblight:entity/grazer_ambient"
+    ]
+  },
+  "entity.grazer_hurt": {
+    "subtitle": "subtitles.astralblight.grazer_hurt",
+    "sounds": [
+      "astralblight:entity/grazer_hurt"
+    ]
+  },
+  "entity.grazer_death": {
+    "subtitle": "subtitles.astralblight.grazer_death",
+    "sounds": [
+      "astralblight:entity/grazer_death"
+    ]
+  },
+  "item.flame": {
+    "subtitle": "subtitles.astralblight.flame",
+    "sounds": [
+      "astralblight:item/flame"
+    ]
+  },
+  "item.turret": {
+    "subtitle": "subtitles.astralblight.turret",
+    "sounds": [
+      "astralblight:item/turret"
+    ]
+  },
+  "ability.shockwave": {
+    "subtitle": "subtitles.astralblight.shockwave",
+    "sounds": [
+      "astralblight:ability/shockwave"
+    ]
+  },
+  "ability.summon": {
+    "subtitle": "subtitles.astralblight.summon",
+    "sounds": [
+      "astralblight:ability/summon"
+    ]
+  },
+  "ability.oath": {
+    "subtitle": "subtitles.astralblight.oath",
+    "sounds": [
+      "astralblight:ability/oath"
+    ]
+  },
+  "ability.grab": {
+    "subtitle": "subtitles.astralblight.grab",
+    "sounds": [
+      "astralblight:ability/grab"
+    ]
+  },
+  "ability.dash": {
+    "subtitle": "subtitles.astralblight.dash",
+    "sounds": [
+      "astralblight:ability/dash"
+    ]
+  }
+}
