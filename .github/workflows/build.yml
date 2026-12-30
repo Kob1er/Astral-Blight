@@ -1,0 +1,62 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Unpack update.zip
+        run: |
+          shopt -s nullglob
+          zips=(update*.zip)
+          [ ${#zips[@]} -eq 0 ] && exit 0
+          for z in "${zips[@]}"; do
+            unzip -o "$z" -x '.github/*'
+            rm "$z"
+          done
+          if [ -f delete.txt ]; then
+            while IFS= read -r f; do
+              if [ -n "$f" ]; then rm -f -- "$f"; fi
+            done < delete.txt
+            rm delete.txt
+          fi
+          msg="chore: apply update"
+          if [ -f commit-message.txt ]; then
+            msg="$(cat commit-message.txt)"
+            rm commit-message.txt
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "$msg"
+          git push
+
+      - uses: actions/setup-java@v5
+        if: hashFiles('build.gradle') != ''
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v5
+        if: hashFiles('build.gradle') != ''
+        with:
+          gradle-version: '8.8'
+
+      - name: Build
+        if: hashFiles('build.gradle') != ''
+        run: gradle build --no-daemon
+
+      - uses: actions/upload-artifact@v6
+        if: hashFiles('build.gradle') != ''
+        with:
+          name: astral-blight-jar
+          path: build/libs/*.jar
