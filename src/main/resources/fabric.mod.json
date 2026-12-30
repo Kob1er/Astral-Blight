@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "astralblight",
+  "version": "${version}",
+  "name": "Astral Blight",
+  "description": "A parasitic biomass from space takes over the world.",
+  "authors": ["Kob1er"],
+  "license": "All-Rights-Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["io.github.kob1er.astralblight.AstralBlight"],
+    "client": ["io.github.kob1er.astralblight.client.AstralBlightClient"]
+  },
+  "mixins": [
+    {
+      "config": "astralblight.client.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.10",
+    "minecraft": "~1.20.1",
+    "java": ">=17",
+    "fabric-api": "*",
+    "geckolib": ">=4.4.9"
+  }
+}
