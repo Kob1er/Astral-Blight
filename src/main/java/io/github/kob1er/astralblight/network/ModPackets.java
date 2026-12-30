@@ -1,0 +1,31 @@
+package io.github.kob1er.astralblight.network;
+
+import io.github.kob1er.astralblight.AstralBlight;
+import net.minecraft.util.Identifier;
+
+public final class ModPackets {
+    /** Server to client: float strength (0..1) of the meteor impact. */
+    public static final Identifier IMPACT = AstralBlight.id("impact");
+
+    /** Server to client: varint infection percent of the receiving player. */
+    public static final Identifier INFECTION = AstralBlight.id("infection");
+
+    /** Server to client: float blight intensity (0..1) around the receiving player. */
+    public static final Identifier ATMOSPHERE = AstralBlight.id("atmosphere");
+
+    /** Client to server, no data: the Carrier's powers. */
+    public static final Identifier SHOCKWAVE = AstralBlight.id("shockwave");
+    public static final Identifier SUMMON = AstralBlight.id("summon");
+
+    /** Server to client: count and UUIDs of all Carriers, then the same for Cleaners. */
+    public static final Identifier CARRIERS = AstralBlight.id("carriers");
+
+    public static final Identifier GRAB = AstralBlight.id("grab");
+    public static final Identifier ACID = AstralBlight.id("acid");
+    public static final Identifier DASH = AstralBlight.id("dash");
+    /** Server to client: varint ability index, varint cooldown in ticks. */
+    public static final Identifier COOLDOWN = AstralBlight.id("cooldown");
+
+    private ModPackets() {
+    }
+}
