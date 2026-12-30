@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "astralblight:block/cleansing_pylon"
+    },
+    "lit=true": {
+      "model": "astralblight:block/cleansing_pylon_on"
+    }
+  }
+}

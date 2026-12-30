@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "powered=false": {
+      "model": "astralblight:block/blighted_pressure_plate"
+    },
+    "powered=true": {
+      "model": "astralblight:block/blighted_pressure_plate_down"
+    }
+  }
+}

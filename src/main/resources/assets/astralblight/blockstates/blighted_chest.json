@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "astralblight:block/blighted_chest"
+    },
+    "facing=east": {
+      "model": "astralblight:block/blighted_chest",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "astralblight:block/blighted_chest",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "astralblight:block/blighted_chest",
+      "y": 270
+    }
+  }
+}

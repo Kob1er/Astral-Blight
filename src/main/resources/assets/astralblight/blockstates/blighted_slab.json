@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "astralblight:block/blighted_slab"
+    },
+    "type=double": {
+      "model": "astralblight:block/blighted_mass"
+    },
+    "type=top": {
+      "model": "astralblight:block/blighted_slab_top"
+    }
+  }
+}
