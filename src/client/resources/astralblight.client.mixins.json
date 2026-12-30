@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "package": "io.github.kob1er.astralblight.client.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "client": ["BackgroundRendererMixin", "CameraMixin", "ClientWorldMixin"],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
