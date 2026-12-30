@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "astralblight:cleansing_serum"
+    },
+    {
+      "item": "astralblight:star_shard"
+    },
+    {
+      "item": "minecraft:golden_apple"
+    }
+  ],
+  "result": {
+    "item": "astralblight:pure_serum"
+  }
+}

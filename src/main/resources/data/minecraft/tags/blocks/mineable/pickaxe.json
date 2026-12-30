@@ -1,0 +1,20 @@
+{
+  "replace": false,
+  "values": [
+    "astralblight:blighted_slate",
+    "astralblight:star_shard_ore",
+    "astralblight:spore_analyzer",
+    "astralblight:cleansing_pylon",
+    "astralblight:spire_core",
+    "astralblight:acid_turret",
+    "astralblight:blighted_coal_ore",
+    "astralblight:blighted_iron_ore",
+    "astralblight:blighted_copper_ore",
+    "astralblight:blighted_gold_ore",
+    "astralblight:blighted_redstone_ore",
+    "astralblight:blighted_lapis_ore",
+    "astralblight:blighted_diamond_ore",
+    "astralblight:blighted_emerald_ore",
+    "astralblight:blighted_furnace"
+  ]
+}

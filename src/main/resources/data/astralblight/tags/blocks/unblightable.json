@@ -1,0 +1,25 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:obsidian",
+    "minecraft:crying_obsidian",
+    "minecraft:basalt",
+    "minecraft:blackstone",
+    "minecraft:magma_block",
+    "minecraft:bone_block",
+    "minecraft:cobweb",
+    "#minecraft:beds",
+    "#minecraft:anvil",
+    "#minecraft:rails",
+    "minecraft:piston",
+    "minecraft:sticky_piston",
+    "minecraft:piston_head",
+    "minecraft:moving_piston",
+    "minecraft:observer",
+    "minecraft:redstone_block",
+    "minecraft:redstone_lamp",
+    "minecraft:note_block",
+    "minecraft:target",
+    "minecraft:tnt"
+  ]
+}

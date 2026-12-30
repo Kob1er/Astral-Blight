@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": {
+    "item": "astralblight:raw_blight_meat"
+  },
+  "result": "astralblight:cooked_blight_meat",
+  "experience": 0.35,
+  "cookingtime": 200
+}

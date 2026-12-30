@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "astralblight:star_shard_ore",
+    "astralblight:blighted_gold_ore",
+    "astralblight:blighted_redstone_ore",
+    "astralblight:blighted_diamond_ore",
+    "astralblight:blighted_emerald_ore"
+  ]
+}

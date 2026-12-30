@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "item": "astralblight:cleansing_serum"
+    },
+    "title": {
+      "translate": "advancements.astralblight.serum.title"
+    },
+    "description": {
+      "translate": "advancements.astralblight.serum.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "code": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "astralblight:story/sample"
+}

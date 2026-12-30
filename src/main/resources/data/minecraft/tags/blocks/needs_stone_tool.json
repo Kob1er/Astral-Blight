@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "astralblight:blighted_iron_ore",
+    "astralblight:blighted_copper_ore",
+    "astralblight:blighted_lapis_ore"
+  ]
+}

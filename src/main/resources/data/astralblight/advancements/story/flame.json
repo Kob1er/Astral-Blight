@@ -1,0 +1,23 @@
+{
+  "parent": "astralblight:story/dome",
+  "display": {
+    "icon": {
+      "item": "astralblight:plasma_thrower"
+    },
+    "title": {
+      "translate": "advancements.astralblight.flame.title"
+    },
+    "description": {
+      "translate": "advancements.astralblight.flame.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "code": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:planks",
+    "#minecraft:wooden_doors",
+    "#minecraft:wooden_stairs",
+    "#minecraft:wooden_slabs",
+    "#minecraft:wooden_trapdoors",
+    "#minecraft:fences",
+    "#minecraft:fence_gates",
+    "#minecraft:wool",
+    "#minecraft:impermeable",
+    "minecraft:glass_pane",
+    "astralblight:blighted_glass",
+    "astralblight:blighted_pane",
+    "astralblight:blighted_door",
+    "astralblight:blighted_trapdoor",
+    "astralblight:blighted_fence",
+    "astralblight:blighted_fence_gate"
+  ]
+}

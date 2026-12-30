@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "item": "astralblight:blight_sample"
+    },
+    "title": {
+      "translate": "advancements.astralblight.sample.title"
+    },
+    "description": {
+      "translate": "advancements.astralblight.sample.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "code": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "astralblight:story/hunter"
+}

@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "B  ",
+    "IIC",
+    " SI"
+  ],
+  "key": {
+    "B": {
+      "item": "astralblight:blueprint"
+    },
+    "C": {
+      "item": "astralblight:astral_crystal"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "S": {
+      "item": "astralblight:star_shard"
+    }
+  },
+  "result": {
+    "item": "astralblight:plasma_thrower"
+  }
+}

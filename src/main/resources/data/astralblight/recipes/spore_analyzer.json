@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "GGG",
+    "ICI",
+    "ISI"
+  ],
+  "key": {
+    "C": {
+      "item": "astralblight:astral_crystal"
+    },
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "S": {
+      "item": "astralblight:star_shard"
+    }
+  },
+  "result": {
+    "item": "astralblight:spore_analyzer"
+  }
+}

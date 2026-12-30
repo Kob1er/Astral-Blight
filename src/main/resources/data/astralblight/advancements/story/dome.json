@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "item": "astralblight:cleansing_pylon"
+    },
+    "title": {
+      "translate": "advancements.astralblight.dome.title"
+    },
+    "description": {
+      "translate": "advancements.astralblight.dome.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "code": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "astralblight:story/oath"
+}

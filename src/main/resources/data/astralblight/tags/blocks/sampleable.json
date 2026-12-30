@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "astralblight:blighted_soil",
+    "astralblight:blighted_slate",
+    "astralblight:blighted_log",
+    "astralblight:spore_growth",
+    "astralblight:blight_flesh",
+    "astralblight:blighted_mass"
+  ]
+}

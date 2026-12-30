@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "item": "astralblight:blight_eye"
+    },
+    "title": {
+      "translate": "advancements.astralblight.ascension.title"
+    },
+    "description": {
+      "translate": "advancements.astralblight.ascension.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "code": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "astralblight:story/call"
+}

@@ -1,0 +1,23 @@
+{
+  "parent": "astralblight:story/serum",
+  "display": {
+    "icon": {
+      "item": "astralblight:spore_analyzer"
+    },
+    "title": {
+      "translate": "advancements.astralblight.oath.title"
+    },
+    "description": {
+      "translate": "advancements.astralblight.oath.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "code": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

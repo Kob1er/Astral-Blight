@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " C ",
+    "ISI",
+    "III"
+  ],
+  "key": {
+    "C": {
+      "item": "astralblight:astral_crystal"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "S": {
+      "item": "astralblight:star_shard"
+    }
+  },
+  "result": {
+    "item": "astralblight:cleansing_pylon"
+  }
+}

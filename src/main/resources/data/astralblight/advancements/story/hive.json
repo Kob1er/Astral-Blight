@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "item": "astralblight:mother_core"
+    },
+    "title": {
+      "translate": "advancements.astralblight.hive.title"
+    },
+    "description": {
+      "translate": "advancements.astralblight.hive.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "code": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "astralblight:story/impact"
+}
