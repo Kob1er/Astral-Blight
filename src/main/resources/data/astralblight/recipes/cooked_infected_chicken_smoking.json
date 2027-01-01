@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smoking",
+  "ingredient": {
+    "item": "astralblight:raw_infected_chicken"
+  },
+  "result": "astralblight:cooked_infected_chicken",
+  "experience": 0.35,
+  "cookingtime": 100
+}

@@ -8,10 +8,11 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnGroup;
-import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.passive.TameableEntity;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.mob.HostileEntity;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.passive.TameableEntity;
+import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
@@ -22,10 +23,13 @@ import net.minecraft.world.GameRules;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.World;
 
+import java.util.ArrayList;
 import java.util.List;
 
-/** Sends the swarm after players who are inside the blight. */
+/** Sends the swarm after players who are inside the blight, and purges them once the world is cleansed. */
 public final class BlightSpawner {
+    public static final String MANUAL_TAG = "astralblight_manual";
+
     private BlightSpawner() {
     }
 
@@ -33,21 +37,76 @@ public final class BlightSpawner {
         ServerTickEvents.END_WORLD_TICK.register(BlightSpawner::tick);
     }
 
+    /**
+     * Dissolves loaded swarm monsters (and restores untamed infected animals back to vanilla)
+     * when the world is purified or restoring. Tamed pets are spared.
+     */
+    public static int purgeMonsters(ServerWorld world, boolean includeManual) {
+        List<Entity> toProcess = new ArrayList<>();
+        for (Entity entity : world.iterateEntities()) {
+            if (entity instanceof BlightCreature
+                    || (entity instanceof InfectedAnimal && entity instanceof MobEntity)
+                    || entity instanceof GrazerEntity) {
+                toProcess.add(entity);
+            }
+        }
+        int purged = 0;
+        for (Entity entity : toProcess) {
+            if (!entity.isAlive() || entity.isRemoved()) {
+                continue;
+            }
+            if (!includeManual && entity.getCommandTags().contains(MANUAL_TAG)) {
+                continue;
+            }
+            if (entity instanceof BlightCreature) {
+                world.spawnParticles(ParticleTypes.END_ROD,
+                        entity.getX(), entity.getBodyY(0.5), entity.getZ(), 18, 0.45, 0.6, 0.45, 0.06);
+                world.spawnParticles(ParticleTypes.SOUL,
+                        entity.getX(), entity.getBodyY(0.5), entity.getZ(), 6, 0.3, 0.4, 0.3, 0.03);
+                entity.discard();
+                purged++;
+            } else if (entity instanceof InfectedAnimal && entity instanceof MobEntity mob) {
+                if (mob instanceof TameableEntity pet && pet.isTamed()) {
+                    continue;
+                }
+                world.spawnParticles(ParticleTypes.END_ROD,
+                        mob.getX(), mob.getBodyY(0.5), mob.getZ(), 12, 0.4, 0.4, 0.4, 0.04);
+                EntityType<? extends MobEntity> vanilla = InfectedAnimals.vanillaOf(mob.getType());
+                if (vanilla != null) {
+                    mob.convertTo(vanilla, true);
+                } else {
+                    mob.discard();
+                }
+                purged++;
+            } else if (entity instanceof GrazerEntity) {
+                world.spawnParticles(ParticleTypes.END_ROD,
+                        entity.getX(), entity.getBodyY(0.5), entity.getZ(), 10, 0.35, 0.4, 0.35, 0.04);
+                entity.discard();
+                purged++;
+            }
+        }
+        return purged;
+    }
+
     private static void tick(ServerWorld world) {
-        if (world.getRegistryKey() != World.OVERWORLD || world.getTime() % 60 != 0
-                || !world.getGameRules().getBoolean(GameRules.DO_MOB_SPAWNING)) {
+        if (world.getRegistryKey() != World.OVERWORLD || world.getTime() % 60 != 0) {
             return;
         }
         InfectionState state = InfectionState.get(world);
+        if (state.mode() == InfectionState.Mode.RESTORING || state.purified()) {
+            purgeMonsters(world, false);
+            return;
+        }
+        if (!world.getGameRules().getBoolean(GameRules.DO_MOB_SPAWNING)) {
+            return;
+        }
         for (ServerPlayerEntity player : world.getPlayers()) {
-            // Game mode and the Carrier path do not matter; only the blight around does.
             if (player.isSpectator()
                     || InfectionManager.intensity(state, player.getX(), player.getZ()) < 0.5F
                     && !InfectionManager.blightNearby(world, player.getBlockPos())) {
                 continue;
             }
             Random random = world.getRandom();
-            // Harmless life of the infected world: grazers and fruit.
             if (world.getEntitiesByClass(GrazerEntity.class, player.getBoundingBox().expand(64.0),
                     grazer -> true).size() < 4 && random.nextInt(3) == 0) {
                 spawnNear(world, ModEntities.GRAZER, player.getBlockPos(), 16, 40, 1);
@@ -67,7 +126,6 @@ public final class BlightSpawner {
 
     private static void infectAnimals(ServerWorld world, InfectionState state, ServerPlayerEntity player) {
         Random random = world.getRandom();
-        // One ordinary animal at a time sickens; named and tamed ones are spared.
         for (MobEntity animal : world.getEntitiesByClass(MobEntity.class, player.getBoundingBox().expand(48.0),
                 mob -> InfectedAnimals.formOf(mob.getType()) != null && !mob.hasCustomName()
                         && !(mob instanceof TameableEntity pet && pet.isTamed()))) {
@@ -97,7 +155,6 @@ public final class BlightSpawner {
         if (roll < 90) {
             return ModEntities.SPITTER;
         }
-        // One siege beast at a time, and only in the dark.
         boolean reaperNearby = !world.getEntitiesByClass(ReaperEntity.class, area, mob -> true).isEmpty();
         return world.isNight() && !reaperNearby ? ModEntities.REAPER : ModEntities.SPORE_SCOUT;
     }
@@ -107,7 +164,6 @@ public final class BlightSpawner {
         return spawnNear(world, type, center, min, max, count, null);
     }
 
-    /** Monsters are told to hunt the target, if there is one. */
     public static int spawnNear(ServerWorld world, EntityType<?> type, BlockPos center,
                                 int min, int max, int count, LivingEntity target) {
         if (world.getDifficulty() == Difficulty.PEACEFUL && type.getSpawnGroup() == SpawnGroup.MONSTER) {

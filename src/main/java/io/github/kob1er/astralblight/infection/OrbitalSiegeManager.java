@@ -254,6 +254,9 @@ public final class OrbitalSiegeManager {
         }
 
         InfectionState state = InfectionState.get(world);
+        state.purified = true;
+        state.markDirty();
+        BlightSpawner.purgeMonsters(world, true);
         boolean first = state.recordFinale("cleaner", starterName);
         if (first) {
             InfectionManager.setMode(world, InfectionState.Mode.RESTORING);

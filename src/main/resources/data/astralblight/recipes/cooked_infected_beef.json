@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": {
+    "item": "astralblight:raw_infected_beef"
+  },
+  "result": "astralblight:cooked_infected_beef",
+  "experience": 0.35,
+  "cookingtime": 200
+}

@@ -156,4 +156,24 @@ public final class InfectedAnimals {
         }
         return type == EntityType.CAT ? ModEntities.INFECTED_CAT : null;
     }
+
+    /** The ordinary vanilla animal corresponding to an infected form, or null. */
+    static EntityType<? extends MobEntity> vanillaOf(EntityType<?> type) {
+        if (type == ModEntities.INFECTED_COW) {
+            return EntityType.COW;
+        }
+        if (type == ModEntities.INFECTED_PIG) {
+            return EntityType.PIG;
+        }
+        if (type == ModEntities.INFECTED_SHEEP) {
+            return EntityType.SHEEP;
+        }
+        if (type == ModEntities.INFECTED_CHICKEN) {
+            return EntityType.CHICKEN;
+        }
+        if (type == ModEntities.INFECTED_WOLF) {
+            return EntityType.WOLF;
+        }
+        return type == ModEntities.INFECTED_CAT ? EntityType.CAT : null;
+    }
 }

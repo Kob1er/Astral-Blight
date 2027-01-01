@@ -58,6 +58,7 @@ public final class HiveManager {
             origin = new BlockPos(state.foci.get(0).x, world.getSeaLevel(), state.foci.get(0).z);
         }
         state.hive = true;
+        state.purified = false;
         state.mode = InfectionState.Mode.SPREADING;
         state.origin = origin.asLong();
         state.front = 128.0;

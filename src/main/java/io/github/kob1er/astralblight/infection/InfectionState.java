@@ -47,6 +47,8 @@ public class InfectionState extends PersistentState {
     boolean hive;
     boolean motherBuilt;
     boolean showerDone;
+    /** True after world cleansing (Orbital Beacon finale), suppresses and purges mod monsters. */
+    boolean purified;
     /** Empty until the first player finishes a path: "cleaner" or "carrier". */
     String finale = "";
     String finaleWinner = "";
@@ -103,6 +105,10 @@ public class InfectionState extends PersistentState {
         return hive;
     }
 
+    public boolean purified() {
+        return purified;
+    }
+
     public String finale() {
         return finale;
     }
@@ -153,6 +159,7 @@ public class InfectionState extends PersistentState {
         nbt.putBoolean("ichor1", true);
         nbt.putBoolean("motherBuilt", motherBuilt);
         nbt.putBoolean("showerDone", showerDone);
+        nbt.putBoolean("purified", purified);
         nbt.putString("finale", finale);
         nbt.putString("finaleWinner", finaleWinner);
         nbt.putInt("shower", shower);
@@ -236,6 +243,7 @@ public class InfectionState extends PersistentState {
         state.hive = nbt.getBoolean("hive");
         state.motherBuilt = nbt.getBoolean("motherBuilt");
         state.showerDone = nbt.getBoolean("showerDone");
+        state.purified = nbt.getBoolean("purified");
         state.finale = nbt.getString("finale");
         state.finaleWinner = nbt.getString("finaleWinner");
         state.shower = nbt.getInt("shower");

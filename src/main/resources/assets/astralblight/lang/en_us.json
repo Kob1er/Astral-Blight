@@ -289,5 +289,13 @@
   "story.astralblight.alpha": "The Leviathan fell, and the Hive fell silent — then bowed. You are the Alpha now.",
   "story.astralblight.dawn": "A pillar of blue fire split the heavens. The Mother Core is ash; green shoots will return.",
   "command.astralblight.siege_skip": "Orbital Beacon fast-forwarded to 5 seconds before launch!",
-  "command.astralblight.no_siege": "No Orbital Beacon siege is currently active"
+  "command.astralblight.no_siege": "No Orbital Beacon siege is currently active",
+  "item.astralblight.raw_infected_beef": "Raw Infected Beef",
+  "item.astralblight.cooked_infected_beef": "Cooked Infected Beef",
+  "item.astralblight.raw_infected_porkchop": "Raw Infected Porkchop",
+  "item.astralblight.cooked_infected_porkchop": "Cooked Infected Porkchop",
+  "item.astralblight.raw_infected_mutton": "Raw Infected Mutton",
+  "item.astralblight.cooked_infected_mutton": "Cooked Infected Mutton",
+  "item.astralblight.raw_infected_chicken": "Raw Infected Chicken",
+  "item.astralblight.cooked_infected_chicken": "Cooked Infected Chicken"
 }

@@ -1,6 +1,7 @@
 package io.github.kob1er.astralblight.infection;
 
 import io.github.kob1er.astralblight.block.PylonBlock;
+import io.github.kob1er.astralblight.entity.BlightSpawner;
 import io.github.kob1er.astralblight.registry.BlightVariants;
 import io.github.kob1er.astralblight.registry.ModBlockTags;
 import io.github.kob1er.astralblight.registry.ModBlocks;
@@ -68,6 +69,7 @@ public final class InfectionManager {
     public static void start(ServerWorld world, BlockPos center, int radius) {
         InfectionState state = InfectionState.get(world);
         state.foci.add(new InfectionState.Focus(center.getX(), center.getZ(), 0, radius));
+        state.purified = false;
         state.mode = InfectionState.Mode.SPREADING;
         state.markDirty();
     }
@@ -75,7 +77,11 @@ public final class InfectionManager {
     public static void setMode(ServerWorld world, InfectionState.Mode mode) {
         InfectionState state = InfectionState.get(world);
         state.mode = mode;
+        if (mode == InfectionState.Mode.SPREADING) {
+            state.purified = false;
+        }
         if (mode == InfectionState.Mode.RESTORING) {
+            BlightSpawner.purgeMonsters(world, true);
             state.foci.clear();
             state.waiting.clear();
             state.pylons.values().forEach(pylon -> pylon.skipped.clear());

@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": {
+    "item": "astralblight:raw_infected_mutton"
+  },
+  "result": "astralblight:cooked_infected_mutton",
+  "experience": 0.35,
+  "cookingtime": 200
+}

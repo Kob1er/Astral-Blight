@@ -289,5 +289,13 @@
   "story.astralblight.alpha": "Левиафан пал, и Улей замер — а затем склонился. Теперь ты Альфа.",
   "story.astralblight.dawn": "Столп синего пламени рассёк небеса. Материнское ядро мертво — мир начинает дышать снова.",
   "command.astralblight.siege_skip": "Орбитальный маяк ускорен: до залпа осталось 5 секунд!",
-  "command.astralblight.no_siege": "Сейчас нет активной осады Орбитального маяка"
+  "command.astralblight.no_siege": "Сейчас нет активной осады Орбитального маяка",
+  "item.astralblight.raw_infected_beef": "Сырая заражённая говядина",
+  "item.astralblight.cooked_infected_beef": "Жареная заражённая говядина",
+  "item.astralblight.raw_infected_porkchop": "Сырая заражённая свинина",
+  "item.astralblight.cooked_infected_porkchop": "Жареная заражённая свинина",
+  "item.astralblight.raw_infected_mutton": "Сырая заражённая баранина",
+  "item.astralblight.cooked_infected_mutton": "Жареная заражённая баранина",
+  "item.astralblight.raw_infected_chicken": "Сырая заражённая курятина",
+  "item.astralblight.cooked_infected_chicken": "Жареная заражённая курятина"
 }

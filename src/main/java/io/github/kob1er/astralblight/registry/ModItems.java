@@ -51,6 +51,22 @@ public final class ModItems {
             new FoodComponent.Builder().hunger(3).saturationModifier(0.3F).meat().build());
     public static final Item COOKED_BLIGHT_MEAT = food("cooked_blight_meat", 60,
             new FoodComponent.Builder().hunger(8).saturationModifier(0.8F).meat().build());
+    public static final Item RAW_INFECTED_BEEF = food("raw_infected_beef", 100,
+            new FoodComponent.Builder().hunger(3).saturationModifier(0.3F).meat().build());
+    public static final Item COOKED_INFECTED_BEEF = food("cooked_infected_beef", 60,
+            new FoodComponent.Builder().hunger(8).saturationModifier(0.8F).meat().build());
+    public static final Item RAW_INFECTED_PORKCHOP = food("raw_infected_porkchop", 100,
+            new FoodComponent.Builder().hunger(3).saturationModifier(0.3F).meat().build());
+    public static final Item COOKED_INFECTED_PORKCHOP = food("cooked_infected_porkchop", 60,
+            new FoodComponent.Builder().hunger(8).saturationModifier(0.8F).meat().build());
+    public static final Item RAW_INFECTED_MUTTON = food("raw_infected_mutton", 100,
+            new FoodComponent.Builder().hunger(2).saturationModifier(0.3F).meat().build());
+    public static final Item COOKED_INFECTED_MUTTON = food("cooked_infected_mutton", 60,
+            new FoodComponent.Builder().hunger(6).saturationModifier(0.8F).meat().build());
+    public static final Item RAW_INFECTED_CHICKEN = food("raw_infected_chicken", 100,
+            new FoodComponent.Builder().hunger(2).saturationModifier(0.3F).meat().build());
+    public static final Item COOKED_INFECTED_CHICKEN = food("cooked_infected_chicken", 60,
+            new FoodComponent.Builder().hunger(6).saturationModifier(0.6F).meat().build());
     public static final Item BLIGHT_FRUIT = food("blight_fruit", 60,
             new FoodComponent.Builder().hunger(4).saturationModifier(0.4F).build());
     public static final Item GRAZER_EGG = egg("grazer", ModEntities.GRAZER, 0x4A2050, 0xE8B8E0);

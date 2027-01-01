@@ -96,8 +96,11 @@ public final class BlightCommand {
                                 .executes(context -> mobs(context.getSource())))
                         .then(CommandManager.literal("boss")
                                 .executes(context -> {
-                                    MotherCoreBlock.summonLeviathan(context.getSource().getWorld(),
+                                    var boss = MotherCoreBlock.summonLeviathan(context.getSource().getWorld(),
                                             BlockPos.ofFloored(context.getSource().getPosition()).up(4));
+                                    if (boss != null) {
+                                        boss.addCommandTag(BlightSpawner.MANUAL_TAG);
+                                    }
                                     return 1;
                                 }))
                         .then(CommandManager.literal("alpha")
