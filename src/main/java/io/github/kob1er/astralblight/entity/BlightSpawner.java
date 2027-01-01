@@ -9,6 +9,7 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnGroup;
 import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.passive.TameableEntity;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -20,6 +21,8 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameRules;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.World;
+
+import java.util.List;
 
 /** Sends the swarm after players who are inside the blight. */
 public final class BlightSpawner {
@@ -49,6 +52,7 @@ public final class BlightSpawner {
                     grazer -> true).size() < 4 && random.nextInt(3) == 0) {
                 spawnNear(world, ModEntities.GRAZER, player.getBlockPos(), 16, 40, 1);
             }
+            infectAnimals(world, state, player);
             InfectionManager.sprout(world, player.getBlockX() + random.nextBetween(-24, 24),
                     player.getBlockZ() + random.nextBetween(-24, 24));
             int limit = world.isNight() ? 8 : 4;
@@ -58,6 +62,27 @@ public final class BlightSpawner {
             if (nearby < limit && (nearby == 0 || world.getRandom().nextInt(2) == 0)) {
                 spawnNear(world, pick(world, area), player.getBlockPos(), 14, 28, 1);
             }
+        }
+    }
+
+    private static void infectAnimals(ServerWorld world, InfectionState state, ServerPlayerEntity player) {
+        Random random = world.getRandom();
+        // One ordinary animal at a time sickens; named and tamed ones are spared.
+        for (MobEntity animal : world.getEntitiesByClass(MobEntity.class, player.getBoundingBox().expand(48.0),
+                mob -> InfectedAnimals.formOf(mob.getType()) != null && !mob.hasCustomName()
+                        && !(mob instanceof TameableEntity pet && pet.isTamed()))) {
+            if (InfectionManager.intensity(state, animal.getX(), animal.getZ()) >= 1.0F && random.nextInt(3) == 0) {
+                animal.convertTo(InfectedAnimals.formOf(animal.getType()), true);
+                break;
+            }
+        }
+        int infected = world.getEntitiesByClass(MobEntity.class, player.getBoundingBox().expand(64.0),
+                mob -> mob instanceof InfectedAnimal).size();
+        if (infected < 5 && random.nextInt(4) == 0) {
+            List<EntityType<?>> kinds = List.of(ModEntities.INFECTED_COW, ModEntities.INFECTED_PIG,
+                    ModEntities.INFECTED_SHEEP, ModEntities.INFECTED_CHICKEN,
+                    ModEntities.INFECTED_WOLF, ModEntities.INFECTED_CAT);
+            spawnNear(world, kinds.get(random.nextInt(kinds.size())), player.getBlockPos(), 20, 40, 1);
         }
     }
 

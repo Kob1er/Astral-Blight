@@ -51,7 +51,8 @@ public final class SwarmLoyalty {
     private static void frighten(ServerWorld world, ServerPlayerEntity carrier) {
         Box area = carrier.getBoundingBox().expand(10.0);
         for (PathAwareEntity creature : world.getEntitiesByClass(PathAwareEntity.class, area,
-                mob -> mob instanceof PassiveEntity || mob instanceof GrazerEntity)) {
+                mob -> mob instanceof PassiveEntity && !(mob instanceof InfectedAnimal)
+                        || mob instanceof GrazerEntity)) {
             if (creature instanceof TameableEntity pet && pet.isTamed()) {
                 continue;
             }

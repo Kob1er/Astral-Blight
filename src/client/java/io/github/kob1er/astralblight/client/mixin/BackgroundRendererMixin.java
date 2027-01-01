@@ -6,9 +6,6 @@ import net.minecraft.client.render.BackgroundRenderer;
 import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.CameraSubmersionType;
 import net.minecraft.client.world.ClientWorld;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -36,25 +33,5 @@ public abstract class BackgroundRendererMixin {
         green = (float) color.y;
         blue = (float) color.z;
         RenderSystem.clearColor(red, green, blue, 0.0F);
-    }
-
-    /** Pulls a thick fog in close around the player. */
-    @Inject(method = "applyFog", at = @At("TAIL"))
-    private static void astralblight$thickenFog(Camera camera, BackgroundRenderer.FogType fogType,
-                                                float viewDistance, boolean thickFog, float tickDelta,
-                                                CallbackInfo ci) {
-        float intensity = ClientAtmosphere.intensity();
-        if (intensity <= 0.01F || camera.getSubmersionType() != CameraSubmersionType.NONE) {
-            return;
-        }
-        // Darkness and blindness have their own, even shorter fog.
-        if (camera.getFocusedEntity() instanceof LivingEntity living
-                && (living.hasStatusEffect(StatusEffects.DARKNESS)
-                || living.hasStatusEffect(StatusEffects.BLINDNESS))) {
-            return;
-        }
-        boolean sky = fogType == BackgroundRenderer.FogType.FOG_SKY;
-        RenderSystem.setShaderFogStart(MathHelper.lerp(intensity, sky ? 0.0F : viewDistance * 0.9F, sky ? 0.0F : 3.0F));
-        RenderSystem.setShaderFogEnd(MathHelper.lerp(intensity, viewDistance, Math.min(viewDistance, sky ? 90.0F : 52.0F)));
     }
 }

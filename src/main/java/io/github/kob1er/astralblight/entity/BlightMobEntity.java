@@ -57,7 +57,7 @@ public abstract class BlightMobEntity extends HostileEntity implements GeoEntity
 
     @Override
     public boolean canTarget(LivingEntity target) {
-        return SwarmLoyalty.isPrey(target) && super.canTarget(target);
+        return !(target instanceof BlightCreature) && SwarmLoyalty.isPrey(target) && super.canTarget(target);
     }
 
     @Override

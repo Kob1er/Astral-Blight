@@ -2,6 +2,7 @@ package io.github.kob1er.astralblight.item;
 
 import io.github.kob1er.astralblight.entity.BlightCreature;
 import io.github.kob1er.astralblight.infection.InfectionManager;
+import io.github.kob1er.astralblight.player.CleanerAbilities;
 import io.github.kob1er.astralblight.registry.ModItems;
 import io.github.kob1er.astralblight.registry.ModSounds;
 import net.minecraft.entity.LivingEntity;
@@ -11,6 +12,7 @@ import net.minecraft.inventory.Inventories;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.particle.ParticleTypes;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.text.Text;
@@ -61,7 +63,10 @@ public class PlasmaThrowerItem extends Item {
         Vec3d eye = player.getEyePos();
         Vec3d aim = player.getRotationVec(1.0F);
         spray(serverWorld, eye, aim);
-        scorch(serverWorld, eye, aim);
+        int cleansed = scorch(serverWorld, eye, aim);
+        if (player instanceof ServerPlayerEntity cleaner) {
+            CleanerAbilities.addPoints(cleaner, cleansed);
+        }
         burn(serverWorld, player, eye, aim);
         if (remainingUseTicks % 10 == 0) {
             world.playSound(null, player.getBlockPos(), ModSounds.FLAME, SoundCategory.PLAYERS, 1.0F,
@@ -79,7 +84,7 @@ public class PlasmaThrowerItem extends Item {
     }
 
     /** Cleanses a few blocks around the path of the flame each time. */
-    private static void scorch(ServerWorld world, Vec3d eye, Vec3d aim) {
+    private static int scorch(ServerWorld world, Vec3d eye, Vec3d aim) {
         int budget = 8;
         for (int step = 2; step <= RANGE && budget > 0; step++) {
             BlockPos center = BlockPos.ofFloored(eye.add(aim.multiply(step)));
@@ -89,9 +94,10 @@ public class PlasmaThrowerItem extends Item {
                 }
             }
             if (world.getBlockState(center).isOpaqueFullCube(world, center)) {
-                return;
+                break;
             }
         }
+        return 8 - budget;
     }
 
     private static void burn(ServerWorld world, PlayerEntity player, Vec3d eye, Vec3d aim) {

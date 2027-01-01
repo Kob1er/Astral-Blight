@@ -81,7 +81,7 @@ public class SporeScoutEntity extends HostileEntity implements GeoEntity, Blight
         if (owner != null && (commanded == null || !target.getUuid().equals(commanded))) {
             return false;
         }
-        return SwarmLoyalty.isPrey(target) && super.canTarget(target);
+        return !(target instanceof BlightCreature) && SwarmLoyalty.isPrey(target) && super.canTarget(target);
     }
 
     /** Makes this scout fight for a Carrier for a while. */

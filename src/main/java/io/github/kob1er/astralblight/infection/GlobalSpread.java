@@ -28,12 +28,12 @@ final class GlobalSpread {
     }
 
     static void tick(ServerWorld world, InfectionState state) {
-        // Half a block per second.
-        state.front += 0.025;
+        // About a third of a block per second.
+        state.front += 0.018;
         if (world.getTime() % 100 == 0) {
             state.markDirty();
         }
-        int budget = state.speed * (state.surge > 0 ? 4 : 2);
+        int budget = state.surge > 0 ? state.speed * 3 : state.speed * 3 / 2;
         while (budget > 0) {
             if (column < 0 || !loaded(world, chunk)) {
                 if (!next(world, state)) {

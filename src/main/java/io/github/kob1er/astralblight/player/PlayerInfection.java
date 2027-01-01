@@ -30,6 +30,19 @@ public class PlayerInfection extends PersistentState {
     /** Players who chose the symbiosis. The choice cannot be undone by serum. */
     private final Set<UUID> carriers = new HashSet<>();
 
+    /** What each Cleaner has earned. */
+    private final Map<UUID, Integer> points = new HashMap<>();
+
+    public static int points(ServerPlayerEntity player) {
+        return state(player.getServer()).points.getOrDefault(player.getUuid(), 0);
+    }
+
+    static void addPoints(ServerPlayerEntity player, int amount) {
+        PlayerInfection state = state(player.getServer());
+        state.points.merge(player.getUuid(), amount, Integer::sum);
+        state.markDirty();
+    }
+
     /** Players who swore the Cleaner's oath. */
     private final Set<UUID> cleaners = new HashSet<>();
 
@@ -126,6 +139,7 @@ public class PlayerInfection extends PersistentState {
         values.forEach((uuid, value) -> nbt.putInt(uuid.toString(), value));
         carriers.forEach(uuid -> nbt.putBoolean("carrier:" + uuid, true));
         cleaners.forEach(uuid -> nbt.putBoolean("cleaner:" + uuid, true));
+        points.forEach((uuid, value) -> nbt.putInt("points:" + uuid, value));
         return nbt;
     }
 
@@ -134,6 +148,8 @@ public class PlayerInfection extends PersistentState {
         for (String key : nbt.getKeys()) {
             if (key.startsWith("carrier:")) {
                 state.carriers.add(UUID.fromString(key.substring("carrier:".length())));
+            } else if (key.startsWith("points:")) {
+                state.points.put(UUID.fromString(key.substring("points:".length())), nbt.getInt(key));
             } else if (key.startsWith("cleaner:")) {
                 state.cleaners.add(UUID.fromString(key.substring("cleaner:".length())));
             } else {

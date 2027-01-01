@@ -19,6 +19,21 @@
     "minecraft:vine",
     "minecraft:torch",
     "minecraft:wall_torch",
-    "minecraft:lantern"
+    "minecraft:lantern",
+    "minecraft:azalea",
+    "minecraft:flowering_azalea",
+    "minecraft:glow_lichen",
+    "minecraft:hanging_roots",
+    "minecraft:lily_pad",
+    "minecraft:snow",
+    "minecraft:cocoa",
+    "minecraft:big_dripleaf",
+    "minecraft:big_dripleaf_stem",
+    "minecraft:small_dripleaf",
+    "minecraft:pink_petals",
+    "minecraft:mangrove_roots",
+    "minecraft:spore_blossom",
+    "minecraft:cave_vines",
+    "minecraft:cave_vines_plant"
   ]
 }

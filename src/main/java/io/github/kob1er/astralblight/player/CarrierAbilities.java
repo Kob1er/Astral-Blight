@@ -7,6 +7,8 @@ import io.github.kob1er.astralblight.registry.ModSounds;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
+import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
+import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttribute;
@@ -16,6 +18,7 @@ import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.passive.TameableEntity;
+import net.minecraft.network.PacketByteBuf;
 import net.minecraft.particle.DustParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.MinecraftServer;
@@ -34,12 +37,26 @@ import java.util.UUID;
 /** The strength of a Carrier's body, and the tendril grab, acid burst and dash. */
 public final class CarrierAbilities {
     private static final UUID HEALTH_ID = UUID.fromString("6f0a4c1e-5b0a-4f6e-9c55-0b6a3f1d2a11");
+    private static final UUID ARMOR_ID = UUID.fromString("6f0a4c1e-5b0a-4f6e-9c55-0b6a3f1d2a13");
+    private static final UUID TOUGHNESS_ID = UUID.fromString("6f0a4c1e-5b0a-4f6e-9c55-0b6a3f1d2a14");
     private static final UUID KNOCKBACK_ID = UUID.fromString("6f0a4c1e-5b0a-4f6e-9c55-0b6a3f1d2a12");
     private static final DustParticleEffect SINEW = new DustParticleEffect(new Vector3f(0.6F, 0.05F, 0.25F), 1.4F);
 
     private static final Map<UUID, Integer> GRAB_READY = new HashMap<>();
     private static final Map<UUID, Integer> ACID_READY = new HashMap<>();
     private static final Map<UUID, Integer> DASH_READY = new HashMap<>();
+
+    private static final int GRAB_TICKS = 30;
+    private static final Map<UUID, Grab> GRABS = new HashMap<>();
+
+    private static final class Grab {
+        final LivingEntity target;
+        int ticks = GRAB_TICKS;
+
+        Grab(LivingEntity target) {
+            this.target = target;
+        }
+    }
 
     private CarrierAbilities() {
     }
@@ -50,13 +67,32 @@ public final class CarrierAbilities {
             GRAB_READY.clear();
             ACID_READY.clear();
             DASH_READY.clear();
+            GRABS.clear();
         });
         ServerPlayNetworking.registerGlobalReceiver(ModPackets.GRAB,
-                (server, player, handler, buf, responseSender) -> server.execute(() -> grab(player)));
+                (server, player, handler, buf, responseSender) -> server.execute(() -> {
+                    if (PlayerInfection.isCleaner(player)) {
+                        CleanerAbilities.use(player, 2);
+                    } else {
+                        grab(player);
+                    }
+                }));
         ServerPlayNetworking.registerGlobalReceiver(ModPackets.ACID,
-                (server, player, handler, buf, responseSender) -> server.execute(() -> acid(player)));
+                (server, player, handler, buf, responseSender) -> server.execute(() -> {
+                    if (PlayerInfection.isCleaner(player)) {
+                        CleanerAbilities.use(player, 3);
+                    } else {
+                        acid(player);
+                    }
+                }));
         ServerPlayNetworking.registerGlobalReceiver(ModPackets.DASH,
-                (server, player, handler, buf, responseSender) -> server.execute(() -> dash(player)));
+                (server, player, handler, buf, responseSender) -> server.execute(() -> {
+                    if (PlayerInfection.isCleaner(player)) {
+                        CleanerAbilities.use(player, 4);
+                    } else {
+                        dash(player);
+                    }
+                }));
         // The tendrils lash whatever stands next to the one being struck.
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
             if (player instanceof ServerPlayerEntity attacker && !attacker.isSpectator()
@@ -70,6 +106,7 @@ public final class CarrierAbilities {
 
     private static void tick(MinecraftServer server) {
         for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
+            hold(player);
             boolean carrier = PlayerInfection.isCarrier(player);
             // A Carrier lands on its feet from any height.
             if (carrier) {
@@ -80,6 +117,9 @@ public final class CarrierAbilities {
             }
             boolean grown = modifier(player, EntityAttributes.GENERIC_MAX_HEALTH, HEALTH_ID, 20.0, carrier);
             modifier(player, EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, KNOCKBACK_ID, 0.6, carrier);
+            // As good as netherite: armor 20, toughness 12.
+            modifier(player, EntityAttributes.GENERIC_ARMOR, ARMOR_ID, 20.0, carrier);
+            modifier(player, EntityAttributes.GENERIC_ARMOR_TOUGHNESS, TOUGHNESS_ID, 12.0, carrier);
             if (grown && carrier) {
                 player.heal(20.0F);
             } else if (player.getHealth() > player.getMaxHealth()) {
@@ -92,21 +132,22 @@ public final class CarrierAbilities {
         }
     }
 
-    /** Adds or removes a modifier. True if it was added just now. */
-    private static boolean modifier(ServerPlayerEntity player, EntityAttribute attribute, UUID id,
-                                    double amount, boolean wanted) {
+    /** Adds, updates or removes a modifier. True if it was added or changed just now. */
+    static boolean modifier(ServerPlayerEntity player, EntityAttribute attribute, UUID id,
+                            double amount, boolean wanted) {
         EntityAttributeInstance instance = player.getAttributeInstance(attribute);
         if (instance == null) {
             return false;
         }
-        boolean present = instance.getModifier(id) != null;
-        if (wanted && !present) {
-            instance.addPersistentModifier(new EntityAttributeModifier(id, "Carrier body", amount,
+        EntityAttributeModifier present = instance.getModifier(id);
+        if (present != null && (!wanted || present.getValue() != amount)) {
+            instance.removeModifier(id);
+            present = null;
+        }
+        if (wanted && present == null) {
+            instance.addPersistentModifier(new EntityAttributeModifier(id, "Astral Blight path", amount,
                     EntityAttributeModifier.Operation.ADDITION));
             return true;
-        }
-        if (!wanted && present) {
-            instance.removeModifier(id);
         }
         return false;
     }
@@ -151,17 +192,46 @@ public final class CarrierAbilities {
         if (!CarrierPowers.ready(player, GRAB_READY, 100, 2)) {
             return;
         }
-        Vec3d pull = player.getPos().subtract(target.getPos()).normalize().multiply(Math.min(2.2, 0.5 + nearest * 0.11));
-        target.damage(world.getDamageSources().playerAttack(player), 7.0F);
+        target.damage(world.getDamageSources().playerAttack(player), 5.0F);
         target.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 80, 2));
-        target.setVelocity(pull.x, pull.y + 0.35, pull.z);
-        target.velocityModified = true;
-        Vec3d end = target.getBoundingBox().getCenter();
-        for (int i = 1; i <= 24; i++) {
-            Vec3d point = eye.subtract(0.0, 0.5, 0.0).lerp(end, i / 24.0);
-            world.spawnParticles(SINEW, point.x, point.y, point.z, 3, 0.05, 0.05, 0.05, 0.0);
+        GRABS.put(player.getUuid(), new Grab(target));
+
+        PacketByteBuf buf = PacketByteBufs.create();
+        buf.writeVarInt(player.getId());
+        buf.writeVarInt(target.getId());
+        buf.writeVarInt(GRAB_TICKS);
+        ServerPlayNetworking.send(player, ModPackets.GRAB_VISUAL, buf);
+        for (ServerPlayerEntity watcher : PlayerLookup.tracking(player)) {
+            if (watcher != player) {
+                ServerPlayNetworking.send(watcher, ModPackets.GRAB_VISUAL, PacketByteBufs.copy(buf));
+            }
         }
         world.playSound(null, player.getBlockPos(), ModSounds.GRAB, SoundCategory.PLAYERS, 1.5F, 1.0F);
+    }
+
+    /** Each tick the tendrils drag the victim to a spot in front of the Carrier and crush it. */
+    private static void hold(ServerPlayerEntity player) {
+        Grab grab = GRABS.get(player.getUuid());
+        if (grab == null) {
+            return;
+        }
+        LivingEntity target = grab.target;
+        if (--grab.ticks <= 0 || !player.isAlive() || !target.isAlive() || target.getWorld() != player.getWorld()) {
+            GRABS.remove(player.getUuid());
+            return;
+        }
+        Vec3d spot = player.getEyePos().add(player.getRotationVec(1.0F).multiply(2.6))
+                .subtract(0.0, target.getHeight() * 0.5, 0.0);
+        Vec3d move = spot.subtract(target.getPos()).multiply(0.3);
+        if (move.length() > 1.6) {
+            move = move.normalize().multiply(1.6);
+        }
+        target.setVelocity(move);
+        target.velocityModified = true;
+        target.fallDistance = 0.0F;
+        if (grab.ticks % 10 == 0) {
+            target.damage(player.getServerWorld().getDamageSources().playerAttack(player), 3.0F);
+        }
     }
 
     /** A fan of five acid blobs that leave poisonous puddles. */

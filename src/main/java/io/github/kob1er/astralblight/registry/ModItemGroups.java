@@ -37,6 +37,13 @@ public final class ModItemGroups {
                 entries.add(ModItems.SPITTER_EGG);
                 entries.add(ModItems.STRIDER_EGG);
                 entries.add(ModItems.GRAZER_EGG);
+                entries.add(ModItems.INFECTED_COW_EGG);
+                entries.add(ModItems.INFECTED_PIG_EGG);
+                entries.add(ModItems.INFECTED_SHEEP_EGG);
+                entries.add(ModItems.INFECTED_CHICKEN_EGG);
+                entries.add(ModItems.INFECTED_WOLF_EGG);
+                entries.add(ModItems.INFECTED_CAT_EGG);
+                entries.add(ModItems.VILLAGER_BONE);
                 entries.add(ModBlocks.MOTHER_CORE);
                 entries.add(ModBlocks.SPIRE_CORE);
                 entries.add(ModBlocks.FRUIT_SAC);

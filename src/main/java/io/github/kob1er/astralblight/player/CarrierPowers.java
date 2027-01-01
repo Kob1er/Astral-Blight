@@ -15,6 +15,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.enchantment.Enchantments;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
@@ -23,7 +24,6 @@ import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.passive.TameableEntity;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.particle.ParticleTypes;
@@ -68,9 +68,21 @@ public final class CarrierPowers {
             SUMMON_READY.clear();
         });
         ServerPlayNetworking.registerGlobalReceiver(ModPackets.SHOCKWAVE,
-                (server, player, handler, buf, responseSender) -> server.execute(() -> shockwave(player)));
+                (server, player, handler, buf, responseSender) -> server.execute(() -> {
+                    if (PlayerInfection.isCleaner(player)) {
+                        CleanerAbilities.use(player, 0);
+                    } else {
+                        shockwave(player);
+                    }
+                }));
         ServerPlayNetworking.registerGlobalReceiver(ModPackets.SUMMON,
-                (server, player, handler, buf, responseSender) -> server.execute(() -> summon(player)));
+                (server, player, handler, buf, responseSender) -> server.execute(() -> {
+                    if (PlayerInfection.isCleaner(player)) {
+                        CleanerAbilities.use(player, 1);
+                    } else {
+                        summon(player);
+                    }
+                }));
         // Vampirism from 75%.
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
             if (player instanceof ServerPlayerEntity attacker && !attacker.isSpectator()
@@ -119,7 +131,7 @@ public final class CarrierPowers {
             if (carrier) {
                 player.removeStatusEffect(ModEffects.INFECTION);
                 player.removeStatusEffect(StatusEffects.POISON);
-                chitin(server, player, intensity);
+                shed(player);
             }
         }
     }
@@ -150,7 +162,8 @@ public final class CarrierPowers {
         if (player.getAbilities().creativeMode || intensity >= 0.5F || world.getRegistryKey() != World.OVERWORLD
                 || !world.isDay() || world.isRaining()
                 || !world.isSkyVisible(BlockPos.ofFloored(player.getEyePos()))
-                || helmet.isOf(ModItems.MEMBRANE_HELMET) || helmet.isOf(ModItems.CHITIN_HELMET)) {
+                || helmet.isOf(ModItems.MEMBRANE_HELMET) || helmet.isOf(ModItems.CHITIN_HELMET)
+                || PlayerInfection.isCarrier(player)) {
             return;
         }
         give(player, StatusEffects.WEAKNESS, 60);
@@ -159,18 +172,22 @@ public final class CarrierPowers {
         }
     }
 
-    /** Chitin grows into empty armor slots and mends itself from food or biomass. */
-    private static void chitin(MinecraftServer server, ServerPlayerEntity player, float intensity) {
-        grow(player, EquipmentSlot.HEAD, ModItems.CHITIN_HELMET);
-        grow(player, EquipmentSlot.CHEST, ModItems.CHITIN_CHESTPLATE);
-        grow(player, EquipmentSlot.LEGS, ModItems.CHITIN_LEGGINGS);
-        grow(player, EquipmentSlot.FEET, ModItems.CHITIN_BOOTS);
-        if (server.getTicks() % 60 != 0 || intensity < 0.5F && player.getHungerManager().getFoodLevel() < 18) {
-            return;
-        }
-        for (ItemStack piece : player.getArmorItems()) {
-            if (isChitin(piece) && piece.isDamaged()) {
-                piece.setDamage(piece.getDamage() - 1);
+    /**
+     * A Carrier's body rejects armor. (The Alpha's human disguise will be the exception.)
+     * The chitin armor grown by older versions simply falls away.
+     */
+    private static void shed(ServerPlayerEntity player) {
+        for (EquipmentSlot slot : new EquipmentSlot[]{
+                EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
+            ItemStack worn = player.getEquippedStack(slot);
+            if (worn.isEmpty()) {
+                continue;
+            }
+            ItemStack removed = worn.copy();
+            player.equipStack(slot, ItemStack.EMPTY);
+            if (!isChitin(removed) || EnchantmentHelper.getLevel(Enchantments.BINDING_CURSE, removed) == 0) {
+                player.getInventory().offerOrDrop(removed);
+                player.sendMessage(Text.translatable("message.astralblight.no_armor"), true);
             }
         }
     }
@@ -178,17 +195,6 @@ public final class CarrierPowers {
     private static boolean isChitin(ItemStack stack) {
         return stack.isOf(ModItems.CHITIN_HELMET) || stack.isOf(ModItems.CHITIN_CHESTPLATE)
                 || stack.isOf(ModItems.CHITIN_LEGGINGS) || stack.isOf(ModItems.CHITIN_BOOTS);
-    }
-
-    private static void grow(ServerPlayerEntity player, EquipmentSlot slot, Item item) {
-        if (!player.getEquippedStack(slot).isEmpty()) {
-            return;
-        }
-        ItemStack piece = new ItemStack(item);
-        // It is part of the body: it cannot be taken off and does not survive death.
-        piece.addEnchantment(Enchantments.BINDING_CURSE, 1);
-        piece.addEnchantment(Enchantments.VANISHING_CURSE, 1);
-        player.equipStack(slot, piece);
     }
 
     /** Starts a cooldown and tells the client, or explains why the power cannot be used. */

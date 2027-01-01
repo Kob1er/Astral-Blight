@@ -37,7 +37,7 @@ public final class InfectionManager {
     private static final int INTERVAL_TICKS = 10;
     private static final int LAYERS = 3;
     private static final int SCAN_DEPTH = 40;
-    private static final int MAX_PER_COLUMN = 32;
+    private static final int MAX_PER_COLUMN = 96;
     private static final int EDGE_BLOCKS = 24;
     private static final int COAL_TICKS = 6000;
     private static final int CRYSTAL_TICKS = 18000;
@@ -157,7 +157,7 @@ public final class InfectionManager {
         }
         state.surge = Math.max(state.surge, 1200);
         if (state.hive) {
-            state.front += 400.0;
+            state.front += 300.0;
         }
         state.markDirty();
         for (ServerPlayerEntity player : world.getPlayers()) {
@@ -234,18 +234,29 @@ public final class InfectionManager {
         int top = world.getTopY(Heightmap.Type.WORLD_SURFACE, x, z) - 1;
         int bottom = Math.max(world.getBottomY(), top - SCAN_DEPTH);
         BlockPos.Mutable pos = new BlockPos.Mutable();
-        // Natural ground is converted a few layers deep; everything built above it, entirely.
+        // Natural ground is converted a few layers deep, and further wherever a neighbouring
+        // column is lower, so that the sides of slopes and cliffs are covered too.
+        int exposed = top;
+        for (Direction side : Direction.Type.HORIZONTAL) {
+            int nx = x + side.getOffsetX();
+            int nz = z + side.getOffsetZ();
+            if (world.isChunkLoaded(nx >> 4, nz >> 4)) {
+                exposed = Math.min(exposed, world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, nx, nz) - 1);
+            }
+        }
         int ground = 0;
         int total = 0;
-        for (int y = top; y >= bottom && ground < LAYERS && total < MAX_PER_COLUMN; y--) {
+        for (int y = top; y >= bottom && (ground < LAYERS || y > exposed) && total < MAX_PER_COLUMN; y--) {
             pos.set(x, y, z);
             BlockState current = world.getBlockState(pos);
             if (current.isAir()) {
                 continue;
             }
             if (isBlightedGround(current)) {
+                // Already taken, but there may still be something clean underneath.
                 cleanPlants(world, state, pos);
-                return;
+                ground++;
+                continue;
             }
             if (isBlight(current)) {
                 continue;

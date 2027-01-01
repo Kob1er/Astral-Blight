@@ -67,6 +67,15 @@ public final class ModItems {
     public static final Item PURE_SERUM = Registry.register(Registries.ITEM, AstralBlight.id("pure_serum"),
             new PureSerumItem(new Item.Settings().maxCount(16)));
 
+    public static final Item VILLAGER_BONE = Registry.register(Registries.ITEM, AstralBlight.id("villager_bone"),
+            new Item(new Item.Settings()));
+    public static final Item INFECTED_COW_EGG = egg("infected_cow", ModEntities.INFECTED_COW, 0x3A1430, 0xD8CBB0);
+    public static final Item INFECTED_PIG_EGG = egg("infected_pig", ModEntities.INFECTED_PIG, 0x7A1C4A, 0xE06090);
+    public static final Item INFECTED_SHEEP_EGG = egg("infected_sheep", ModEntities.INFECTED_SHEEP, 0x5A2C5A, 0xC8B8D0);
+    public static final Item INFECTED_CHICKEN_EGG = egg("infected_chicken", ModEntities.INFECTED_CHICKEN, 0x8A6A80, 0xC01830);
+    public static final Item INFECTED_WOLF_EGG = egg("infected_wolf", ModEntities.INFECTED_WOLF, 0x22101E, 0xFF3040);
+    public static final Item INFECTED_CAT_EGG = egg("infected_cat", ModEntities.INFECTED_CAT, 0x1A0C22, 0xB040FF);
+
     private ModItems() {
     }
 

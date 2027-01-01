@@ -127,7 +127,7 @@ public class InfectionState extends PersistentState {
         nbt.putBoolean("meteorFallen", meteorFallen);
         nbt.putLong("crater", crater);
         nbt.putBoolean("hive", hive);
-        nbt.putBoolean("allBlocks", true);
+        nbt.putBoolean("allBlocks2", true);
         nbt.putBoolean("motherBuilt", motherBuilt);
         nbt.putBoolean("showerDone", showerDone);
         nbt.putInt("shower", shower);
@@ -218,7 +218,7 @@ public class InfectionState extends PersistentState {
         state.lastWaveDay = nbt.getLong("lastWaveDay");
         state.journalCount = nbt.getInt("journalCount");
         // Chunks finished before every block could be infected are walked once more.
-        if (nbt.getBoolean("allBlocks")) {
+        if (nbt.getBoolean("allBlocks2")) {
             for (long chunk : nbt.getLongArray("done")) {
                 state.done.add(chunk);
             }

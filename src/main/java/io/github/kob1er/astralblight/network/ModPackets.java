@@ -26,6 +26,12 @@ public final class ModPackets {
     /** Server to client: varint ability index, varint cooldown in ticks. */
     public static final Identifier COOLDOWN = AstralBlight.id("cooldown");
 
+    /** Server to client: carrier entity id, target entity id, duration in ticks (all varints). */
+    public static final Identifier GRAB_VISUAL = AstralBlight.id("grab_visual");
+
+    /** Server to client: varint Cleaner points of the receiving player. */
+    public static final Identifier CLEANER_STATE = AstralBlight.id("cleaner_state");
+
     private ModPackets() {
     }
 }
