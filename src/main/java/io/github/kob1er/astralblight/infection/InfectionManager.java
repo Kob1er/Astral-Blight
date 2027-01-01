@@ -82,6 +82,15 @@ public final class InfectionManager {
         }
         if (mode == InfectionState.Mode.RESTORING) {
             BlightSpawner.purgeMonsters(world, true);
+            BlockPos core = motherCore(world);
+            if (core != null) {
+                if (world.isChunkLoaded(core.getX() >> 4, core.getZ() >> 4)) {
+                    OrbitalSiegeManager.vaporizeCore(world, core);
+                    state.pendingCoreRemoval = false;
+                } else {
+                    state.pendingCoreRemoval = true;
+                }
+            }
             state.foci.clear();
             state.waiting.clear();
             state.pylons.values().forEach(pylon -> pylon.skipped.clear());

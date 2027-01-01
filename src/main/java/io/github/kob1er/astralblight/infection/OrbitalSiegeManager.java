@@ -205,12 +205,59 @@ public final class OrbitalSiegeManager {
         }
     }
 
-    /** Removes the Mother Core and Blight Core blocks when their chunk is loaded. */
+    /** Removes the Mother Core and all crater alien/horror structures (ribs, tentacles, eyes, obsidian, scorch) when loaded. */
     public static void vaporizeCore(ServerWorld world, BlockPos core) {
-        for (BlockPos p : BlockPos.iterate(core.add(-3, -2, -3), core.add(3, 5, 3))) {
-            if (world.getBlockState(p).isOf(ModBlocks.MOTHER_CORE)
-                    || world.getBlockState(p).isOf(ModBlocks.BLIGHT_CORE)) {
-                world.setBlockState(p, Blocks.AIR.getDefaultState());
+        BlockPos.Mutable pos = new BlockPos.Mutable();
+        // Top-down sweep so protruding blackstone/basalt spires dissolve cleanly down to ground level
+        for (int dy = 28; dy >= -14; dy--) {
+            int y = core.getY() + dy;
+            if (y < world.getBottomY() || y >= world.getTopY()) {
+                continue;
+            }
+            for (int dx = -26; dx <= 26; dx++) {
+                for (int dz = -26; dz <= 26; dz++) {
+                    if (dx * dx + dz * dz > 26 * 26) {
+                        continue;
+                    }
+                    pos.set(core.getX() + dx, y, core.getZ() + dz);
+                    BlockState st = world.getBlockState(pos);
+                    if (st.isAir()) {
+                        continue;
+                    }
+                    if (st.isOf(ModBlocks.MOTHER_CORE)
+                            || st.isOf(ModBlocks.BLIGHT_CORE)
+                            || st.isOf(ModBlocks.SPIRE_CORE)
+                            || st.isOf(ModBlocks.BLIGHT_FLESH)
+                            || st.isOf(ModBlocks.BLIGHT_EYE)
+                            || st.isOf(ModBlocks.ASTRAL_CRYSTAL_CLUSTER)
+                            || st.isOf(ModBlocks.SPORE_GROWTH)
+                            || st.isOf(ModBlocks.FRUIT_SAC)
+                            || st.isOf(ModBlocks.BLIGHTED_GRASS)
+                            || st.isOf(ModBlocks.BLIGHTED_LEAVES)
+                            || st.isOf(ModBlocks.BLIGHTED_LOG)
+                            || st.isOf(Blocks.BONE_BLOCK)
+                            || st.isOf(Blocks.SKELETON_SKULL)
+                            || st.isOf(Blocks.COBWEB)
+                            || st.isOf(Blocks.OBSIDIAN)
+                            || st.isOf(Blocks.CRYING_OBSIDIAN)) {
+                        world.setBlockState(pos, Blocks.AIR.getDefaultState(), 2);
+                    } else if (st.isOf(ModBlocks.ICHOR)) {
+                        world.setBlockState(pos, st.getFluidState().isStill()
+                                ? Blocks.WATER.getDefaultState() : Blocks.AIR.getDefaultState(), 2);
+                    } else if (st.isOf(ModBlocks.STAR_SHARD_ORE) || st.isOf(ModBlocks.BLIGHTED_SLATE)) {
+                        world.setBlockState(pos, Blocks.STONE.getDefaultState(), 2);
+                    } else if (st.isOf(ModBlocks.BLIGHTED_SOIL)) {
+                        world.setBlockState(pos, Blocks.DIRT.getDefaultState(), 2);
+                    } else if (st.isOf(Blocks.BLACKSTONE) || st.isOf(Blocks.BASALT) || st.isOf(Blocks.MAGMA_BLOCK)) {
+                        BlockState below = world.getBlockState(pos.down());
+                        boolean spirePart = below.isOf(Blocks.BLACKSTONE) || below.isOf(Blocks.BASALT) || below.isOf(Blocks.MAGMA_BLOCK);
+                        if (spirePart && dy > 0) {
+                            world.setBlockState(pos, Blocks.AIR.getDefaultState(), 2);
+                        } else {
+                            world.setBlockState(pos, dy < 2 ? Blocks.STONE.getDefaultState() : Blocks.DIRT.getDefaultState(), 2);
+                        }
+                    }
+                }
             }
         }
         world.spawnParticles(ParticleTypes.EXPLOSION_EMITTER,
