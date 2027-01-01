@@ -4,6 +4,7 @@ import io.github.kob1er.astralblight.player.PlayerInfection;
 import io.github.kob1er.astralblight.registry.ModEffects;
 import io.github.kob1er.astralblight.registry.ModEntities;
 import io.github.kob1er.astralblight.registry.ModItems;
+import io.github.kob1er.astralblight.registry.ModSounds;
 import net.fabricmc.fabric.api.entity.event.v1.ServerEntityCombatEvents;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.entity.Entity;
@@ -18,9 +19,15 @@ import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.entity.passive.WolfEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundCategory;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
+
+import java.util.UUID;
 
 /** What the infected animals share, and what becomes of ordinary cats and dogs. */
 public final class InfectedAnimals {
@@ -28,14 +35,30 @@ public final class InfectedAnimals {
     }
 
     public static void register() {
-        // Ordinary cats and dogs will not take anything from a Carrier.
         UseEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
-            if (player instanceof ServerPlayerEntity carrier && PlayerInfection.isCarrier(carrier)
-                    && (entity instanceof WolfEntity || entity instanceof CatEntity)
+            if ((entity instanceof WolfEntity || entity instanceof CatEntity)
                     && !(entity instanceof InfectedAnimal)
-                    && entity instanceof TameableEntity pet && !pet.isTamed()) {
-                carrier.sendMessage(Text.translatable("message.astralblight.senses_evil"), true);
-                return ActionResult.FAIL;
+                    && entity instanceof TameableEntity pet) {
+                ItemStack held = player.getStackInHand(hand);
+                // Ordinary cats and dogs (even tamed before ascension) can be infected with Ichor Concentrate or a Blight Sample.
+                if (held.isOf(ModItems.ICHOR_CONCENTRATE) || held.isOf(ModItems.BLIGHT_SAMPLE)) {
+                    if (world instanceof ServerWorld serverWorld && player instanceof ServerPlayerEntity serverPlayer) {
+                        if (infectPet(serverWorld, pet, serverPlayer)) {
+                            if (!serverPlayer.getAbilities().creativeMode) {
+                                held.decrement(1);
+                                serverPlayer.getInventory().offerOrDrop(new ItemStack(Items.GLASS_BOTTLE));
+                            }
+                            serverPlayer.sendMessage(Text.translatable("message.astralblight.pet_infected"), true);
+                        }
+                    }
+                    return ActionResult.SUCCESS;
+                }
+                // Ordinary untamed cats and dogs will not take anything from a Carrier.
+                if (player instanceof ServerPlayerEntity carrier && PlayerInfection.isCarrier(carrier)
+                        && !pet.isTamed()) {
+                    carrier.sendMessage(Text.translatable("message.astralblight.senses_evil"), true);
+                    return ActionResult.FAIL;
+                }
             }
             return ActionResult.PASS;
         });
@@ -46,6 +69,36 @@ public final class InfectedAnimals {
                 killed.dropStack(new ItemStack(ModItems.VILLAGER_BONE, 1 + world.getRandom().nextInt(3)));
             }
         });
+    }
+
+    /** Converts an ordinary cat or wolf into its infected form, preserving its owner if tamed. */
+    public static boolean infectPet(ServerWorld world, TameableEntity pet, ServerPlayerEntity actor) {
+        EntityType<? extends MobEntity> infectedType = formOf(pet.getType());
+        if (infectedType == null) {
+            return false;
+        }
+        boolean wasTamed = pet.isTamed();
+        UUID ownerId = pet.getOwnerUuid();
+        boolean sitting = pet.isSitting();
+        boolean sittingPose = pet.isInSittingPose();
+
+        MobEntity converted = pet.convertTo(infectedType, true);
+        if (converted == null) {
+            return false;
+        }
+        if (converted instanceof TameableEntity infectedPet && wasTamed && ownerId != null) {
+            infectedPet.setTamed(true);
+            infectedPet.setOwnerUuid(ownerId);
+            infectedPet.setSitting(sitting);
+            infectedPet.setInSittingPose(sittingPose);
+            infectedPet.setTarget(null);
+        }
+        world.spawnParticles(ParticleTypes.WITCH,
+                converted.getX(), converted.getBodyY(0.5), converted.getZ(), 24, 0.4, 0.4, 0.4, 0.05);
+        world.spawnParticles(ParticleTypes.REVERSE_PORTAL,
+                converted.getX(), converted.getBodyY(0.5), converted.getZ(), 18, 0.3, 0.3, 0.3, 0.04);
+        world.playSound(null, converted.getBlockPos(), ModSounds.SCOUT_SPIT, SoundCategory.NEUTRAL, 1.2F, 0.7F);
+        return true;
     }
 
     static boolean isVictim(LivingEntity target) {

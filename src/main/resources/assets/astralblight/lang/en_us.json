@@ -237,5 +237,8 @@
   "message.astralblight.no_anchor": "Nothing to hook onto",
   "message.astralblight.no_armor": "A Carrier's body rejects armor",
   "block.astralblight.ichor": "Ichor",
-  "item.astralblight.ichor_bucket": "Ichor Bucket"
+  "item.astralblight.ichor_bucket": "Ichor Bucket",
+  "block.astralblight.reinforced_chitin": "Reinforced Chitin",
+  "block.astralblight.bio_grid": "Bio-Grid",
+  "message.astralblight.pet_infected": "The blight takes root in your pet"
 }

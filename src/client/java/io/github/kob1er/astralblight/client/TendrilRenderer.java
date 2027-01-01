@@ -47,13 +47,22 @@ public final class TendrilRenderer {
             int carrier = buf.readVarInt();
             int target = buf.readVarInt();
             int duration = buf.readVarInt();
-            client.execute(() -> GRABS.put(carrier, new Grab(target, duration)));
+            client.execute(() -> {
+                if (duration <= 0) {
+                    GRABS.remove(carrier);
+                } else {
+                    GRABS.put(carrier, new Grab(target, duration));
+                }
+            });
         });
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.world == null) {
                 GRABS.clear();
             } else if (!client.isPaused()) {
-                GRABS.values().removeIf(grab -> ++grab.age > grab.duration);
+                GRABS.values().removeIf(grab -> {
+                    Entity target = client.world.getEntityById(grab.target);
+                    return ++grab.age > grab.duration || target == null || !target.isAlive();
+                });
             }
         });
         WorldRenderEvents.AFTER_ENTITIES.register(TendrilRenderer::render);
@@ -108,7 +117,7 @@ public final class TendrilRenderer {
 
             // Once it has arrived, a coil wraps the victim and tightens.
             if (progress >= 1.0) {
-                double radius = target.getWidth() * (0.85 - Math.min(0.2, time * 0.01)) + 0.08;
+                double radius = target.getWidth() * (0.85 - Math.min(0.22, time * 0.008)) + 0.08;
                 double height = target.getHeight();
                 Vec3d previous = null;
                 for (int i = 0; i <= 40; i++) {

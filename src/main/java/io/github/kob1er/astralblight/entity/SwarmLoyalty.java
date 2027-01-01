@@ -5,9 +5,12 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.FuzzyTargeting;
 import net.minecraft.entity.mob.PathAwareEntity;
+import net.minecraft.entity.passive.CatEntity;
 import net.minecraft.entity.passive.IronGolemEntity;
 import net.minecraft.entity.passive.PassiveEntity;
 import net.minecraft.entity.passive.TameableEntity;
+import net.minecraft.entity.passive.WolfEntity;
+import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.Box;
@@ -15,7 +18,8 @@ import net.minecraft.util.math.Vec3d;
 
 /**
  * How the world treats a Carrier: the swarm sees one of its own,
- * villagers and peaceful creatures run, iron golems attack.
+ * villagers and peaceful creatures run, pre-ascension pets stay tamed but are uneasy,
+ * iron golems attack.
  */
 public final class SwarmLoyalty {
     private SwarmLoyalty() {
@@ -54,6 +58,18 @@ public final class SwarmLoyalty {
                 mob -> mob instanceof PassiveEntity && !(mob instanceof InfectedAnimal)
                         || mob instanceof GrazerEntity)) {
             if (creature instanceof TameableEntity pet && pet.isTamed()) {
+                // Ordinary cats and dogs tamed before ascension remain loyal, but shy away nervously.
+                if ((pet instanceof WolfEntity || pet instanceof CatEntity) && !pet.isSitting()
+                        && pet.squaredDistanceTo(carrier) < 49.0) {
+                    Vec3d stepBack = FuzzyTargeting.findFrom(pet, 7, 4, carrier.getPos());
+                    if (stepBack != null) {
+                        pet.getNavigation().startMovingTo(stepBack.x, stepBack.y, stepBack.z, 0.95);
+                    }
+                    if (world.getRandom().nextInt(5) == 0) {
+                        world.spawnParticles(ParticleTypes.SMOKE,
+                                pet.getX(), pet.getBodyY(0.9), pet.getZ(), 2, 0.15, 0.1, 0.15, 0.01);
+                    }
+                }
                 continue;
             }
             Vec3d away = FuzzyTargeting.findFrom(creature, 16, 7, carrier.getPos());

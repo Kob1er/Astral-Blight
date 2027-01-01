@@ -30,6 +30,8 @@ public final class ModItemGroups {
                 entries.add(ModItems.CLEANSING_SERUM);
                 entries.add(ModItems.PURE_SERUM);
                 entries.add(ModBlocks.PYLON);
+                entries.add(ModBlocks.REINFORCED_CHITIN);
+                entries.add(ModBlocks.BIO_GRID);
                 entries.add(ModBlocks.BLIGHT_FLESH);
                 entries.add(ModBlocks.BLIGHT_EYE);
                 entries.add(ModItems.SPORE_SCOUT_EGG);

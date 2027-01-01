@@ -3,6 +3,7 @@ package io.github.kob1er.astralblight.registry;
 import io.github.kob1er.astralblight.AstralBlight;
 import io.github.kob1er.astralblight.block.AcidTurretBlock;
 import io.github.kob1er.astralblight.block.AnalyzerBlock;
+import io.github.kob1er.astralblight.block.BioGridBlock;
 import io.github.kob1er.astralblight.block.BlightPlantBlock;
 import io.github.kob1er.astralblight.block.BlightSurfaceBlock;
 import io.github.kob1er.astralblight.block.IchorFluidBlock;
@@ -114,6 +115,18 @@ public final class ModBlocks {
 
     public static final Block ACID_TURRET = registerBlock("acid_turret",
             new AcidTurretBlock(AbstractBlock.Settings.copy(Blocks.IRON_BLOCK).nonOpaque()));
+    public static final Block REINFORCED_CHITIN = registerBlock("reinforced_chitin",
+            new Block(AbstractBlock.Settings.create()
+                    .strength(6.0F, 1200.0F)
+                    .requiresTool()
+                    .sounds(BlockSoundGroup.NETHERITE)));
+    public static final Block BIO_GRID = registerBlock("bio_grid",
+            new BioGridBlock(AbstractBlock.Settings.create()
+                    .strength(4.5F, 120.0F)
+                    .requiresTool()
+                    .nonOpaque()
+                    .sounds(BlockSoundGroup.METAL)
+                    .luminance(state -> 4)));
 
     public static final Block ICHOR = Registry.register(Registries.BLOCK, AstralBlight.id("ichor"),
             new IchorFluidBlock(ModFluids.STILL_ICHOR, AbstractBlock.Settings.copy(Blocks.WATER)

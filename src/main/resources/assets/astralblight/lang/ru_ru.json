@@ -237,5 +237,8 @@
   "message.astralblight.no_anchor": "Не за что зацепиться",
   "message.astralblight.no_armor": "Тело Носителя отторгает броню",
   "block.astralblight.ichor": "Ихор",
-  "item.astralblight.ichor_bucket": "Ведро ихора"
+  "item.astralblight.ichor_bucket": "Ведро ихора",
+  "block.astralblight.reinforced_chitin": "Укреплённый хитин",
+  "block.astralblight.bio_grid": "Био-решётка",
+  "message.astralblight.pet_infected": "Зараза укоренилась в твоём питомце"
 }

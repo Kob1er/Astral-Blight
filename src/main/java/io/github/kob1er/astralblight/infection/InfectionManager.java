@@ -45,6 +45,7 @@ public final class InfectionManager {
     private static final int MAX_FUEL_TICKS = 72000;
     private static final int COAL_RADIUS = 16;
     private static final int CRYSTAL_RADIUS = 32;
+    private static final int BIO_GRID_RADIUS = 3;
     private static final int FLAGS = Block.NOTIFY_LISTENERS | Block.FORCE_STATE;
     /** Column offsets from a focus, sorted by distance, so the cursor grows the radius. */
     private static final int[][] OFFSETS = buildOffsets();
@@ -232,6 +233,9 @@ public final class InfectionManager {
             shield.skipped.add(ChunkPos.toLong(x, z));
             return;
         }
+        if (coveredByBioGrid(state, x, z)) {
+            return;
+        }
         int top = world.getTopY(Heightmap.Type.WORLD_SURFACE, x, z) - 1;
         int bottom = Math.max(world.getBottomY(), top - SCAN_DEPTH);
         BlockPos.Mutable pos = new BlockPos.Mutable();
@@ -378,6 +382,37 @@ public final class InfectionManager {
     public static int pylonMinutes(ServerWorld world, BlockPos pos) {
         InfectionState.Pylon pylon = InfectionState.get(world).pylons.get(pos.asLong());
         return pylon == null ? 0 : (pylon.coal + pylon.crystal + 1199) / 1200;
+    }
+
+    public static void addBioGrid(ServerWorld world, BlockPos pos) {
+        InfectionState state = InfectionState.get(world);
+        if (state.bioGrids.add(pos.asLong())) {
+            state.markDirty();
+        }
+    }
+
+    public static void removeBioGrid(ServerWorld world, BlockPos pos) {
+        InfectionState state = InfectionState.get(world);
+        if (state.bioGrids.remove(pos.asLong())) {
+            state.markDirty();
+        }
+    }
+
+    private static boolean coveredByBioGrid(InfectionState state, int x, int z) {
+        if (state.bioGrids.isEmpty()) {
+            return false;
+        }
+        int r2 = BIO_GRID_RADIUS * BIO_GRID_RADIUS;
+        var it = state.bioGrids.iterator();
+        while (it.hasNext()) {
+            long packed = it.nextLong();
+            int dx = x - BlockPos.unpackLongX(packed);
+            int dz = z - BlockPos.unpackLongZ(packed);
+            if (dx * dx + dz * dz <= r2) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public static void removePylon(ServerWorld world, BlockPos pos) {

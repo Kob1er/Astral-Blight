@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "IFI",
+    "FCF",
+    "IFI"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "F": {
+      "item": "astralblight:blight_flesh"
+    },
+    "C": {
+      "item": "astralblight:astral_crystal"
+    }
+  },
+  "result": {
+    "item": "astralblight:reinforced_chitin",
+    "count": 4
+  }
+}

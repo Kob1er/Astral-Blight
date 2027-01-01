@@ -9,6 +9,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttribute;
@@ -17,6 +18,7 @@ import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.passive.TameableEntity;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.particle.DustParticleEffect;
@@ -46,15 +48,19 @@ public final class CarrierAbilities {
     private static final Map<UUID, Integer> ACID_READY = new HashMap<>();
     private static final Map<UUID, Integer> DASH_READY = new HashMap<>();
 
-    private static final int GRAB_TICKS = 30;
+    /** Hold victim for up to 6 seconds (120 ticks); pressing V again hurls the victim away. */
+    private static final int GRAB_TICKS = 120;
+    private static final int GRAB_COOLDOWN = 160;
     private static final Map<UUID, Grab> GRABS = new HashMap<>();
 
     private static final class Grab {
         final LivingEntity target;
+        final boolean hadNoGravity;
         int ticks = GRAB_TICKS;
 
         Grab(LivingEntity target) {
             this.target = target;
+            this.hadNoGravity = target.hasNoGravity();
         }
     }
 
@@ -63,7 +69,12 @@ public final class CarrierAbilities {
 
     public static void register() {
         ServerTickEvents.END_SERVER_TICK.register(CarrierAbilities::tick);
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) ->
+                server.execute(() -> release(handler.player, false)));
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+            for (Grab grab : GRABS.values()) {
+                grab.target.setNoGravity(grab.hadNoGravity);
+            }
             GRAB_READY.clear();
             ACID_READY.clear();
             DASH_READY.clear();
@@ -167,9 +178,46 @@ public final class CarrierAbilities {
         }
     }
 
-    /** Lashes out at whatever the Carrier is looking at and drags it in. */
+    private static void sendGrabVisual(ServerPlayerEntity player, int targetId, int duration) {
+        PacketByteBuf buf = PacketByteBufs.create();
+        buf.writeVarInt(player.getId());
+        buf.writeVarInt(targetId);
+        buf.writeVarInt(duration);
+        ServerPlayNetworking.send(player, ModPackets.GRAB_VISUAL, buf);
+        for (ServerPlayerEntity watcher : PlayerLookup.tracking(player)) {
+            if (watcher != player) {
+                ServerPlayNetworking.send(watcher, ModPackets.GRAB_VISUAL, PacketByteBufs.copy(buf));
+            }
+        }
+    }
+
+    private static void release(ServerPlayerEntity player, boolean hurl) {
+        Grab grab = GRABS.remove(player.getUuid());
+        if (grab == null) {
+            return;
+        }
+        LivingEntity target = grab.target;
+        target.setNoGravity(grab.hadNoGravity);
+        if (hurl && target.isAlive() && target.getWorld() == player.getWorld()) {
+            Vec3d aim = player.getRotationVec(1.0F);
+            target.setVelocity(aim.x * 2.1, Math.max(0.35, aim.y * 1.4 + 0.4), aim.z * 2.1);
+            target.velocityModified = true;
+            ServerWorld world = player.getServerWorld();
+            target.damage(world.getDamageSources().playerAttack(player), 4.0F);
+            world.spawnParticles(SINEW, target.getX(), target.getBodyY(0.5), target.getZ(),
+                    20, 0.4, 0.4, 0.4, 0.08);
+            world.playSound(null, player.getBlockPos(), ModSounds.DASH, SoundCategory.PLAYERS, 1.2F, 1.2F);
+        }
+        sendGrabVisual(player, -1, 0);
+    }
+
+    /** Lashes out at whatever the Carrier is looking at and holds it in tendrils; press again to hurl. */
     private static void grab(ServerPlayerEntity player) {
         if (player.isSpectator()) {
+            return;
+        }
+        if (GRABS.containsKey(player.getUuid())) {
+            release(player, true);
             return;
         }
         ServerWorld world = player.getServerWorld();
@@ -180,7 +228,7 @@ public final class CarrierAbilities {
         for (LivingEntity entity : world.getEntitiesByClass(LivingEntity.class,
                 player.getBoundingBox().expand(18.0), entity -> isEnemy(player, entity))) {
             Vec3d to = entity.getBoundingBox().getCenter().subtract(eye);
-            if (to.length() < nearest && to.normalize().dotProduct(aim) > 0.96 && player.canSee(entity)) {
+            if (to.length() < nearest && to.normalize().dotProduct(aim) > 0.93 && player.canSee(entity)) {
                 nearest = to.length();
                 target = entity;
             }
@@ -189,48 +237,50 @@ public final class CarrierAbilities {
             player.sendMessage(Text.translatable("message.astralblight.no_target"), true);
             return;
         }
-        if (!CarrierPowers.ready(player, GRAB_READY, 100, 2)) {
+        if (!CarrierPowers.ready(player, GRAB_READY, GRAB_COOLDOWN, 2)) {
             return;
         }
-        target.damage(world.getDamageSources().playerAttack(player), 5.0F);
-        target.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 80, 2));
-        GRABS.put(player.getUuid(), new Grab(target));
-
-        PacketByteBuf buf = PacketByteBufs.create();
-        buf.writeVarInt(player.getId());
-        buf.writeVarInt(target.getId());
-        buf.writeVarInt(GRAB_TICKS);
-        ServerPlayNetworking.send(player, ModPackets.GRAB_VISUAL, buf);
-        for (ServerPlayerEntity watcher : PlayerLookup.tracking(player)) {
-            if (watcher != player) {
-                ServerPlayNetworking.send(watcher, ModPackets.GRAB_VISUAL, PacketByteBufs.copy(buf));
-            }
-        }
+        target.damage(world.getDamageSources().playerAttack(player), 4.0F);
+        target.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 40, 4, true, false, false));
+        target.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 40, 1, true, false, false));
+        Grab grab = new Grab(target);
+        target.setNoGravity(true);
+        GRABS.put(player.getUuid(), grab);
+        sendGrabVisual(player, target.getId(), GRAB_TICKS);
         world.playSound(null, player.getBlockPos(), ModSounds.GRAB, SoundCategory.PLAYERS, 1.5F, 1.0F);
     }
 
-    /** Each tick the tendrils drag the victim to a spot in front of the Carrier and crush it. */
+    /** Each tick the tendrils hold the victim firmly in front of the Carrier and crush it. */
     private static void hold(ServerPlayerEntity player) {
         Grab grab = GRABS.get(player.getUuid());
         if (grab == null) {
             return;
         }
         LivingEntity target = grab.target;
-        if (--grab.ticks <= 0 || !player.isAlive() || !target.isAlive() || target.getWorld() != player.getWorld()) {
-            GRABS.remove(player.getUuid());
+        if (--grab.ticks <= 0 || !player.isAlive() || !PlayerInfection.isCarrier(player)
+                || !target.isAlive() || target.isRemoved() || target.getWorld() != player.getWorld()) {
+            release(player, false);
             return;
         }
-        Vec3d spot = player.getEyePos().add(player.getRotationVec(1.0F).multiply(2.6))
+        Vec3d spot = player.getEyePos().add(player.getRotationVec(1.0F).multiply(2.8))
                 .subtract(0.0, target.getHeight() * 0.5, 0.0);
-        Vec3d move = spot.subtract(target.getPos()).multiply(0.3);
-        if (move.length() > 1.6) {
-            move = move.normalize().multiply(1.6);
+        Vec3d move = spot.subtract(target.getPos()).multiply(0.45);
+        if (move.length() > 1.8) {
+            move = move.normalize().multiply(1.8);
         }
         target.setVelocity(move);
         target.velocityModified = true;
         target.fallDistance = 0.0F;
-        if (grab.ticks % 10 == 0) {
-            target.damage(player.getServerWorld().getDamageSources().playerAttack(player), 3.0F);
+        if (target instanceof MobEntity mob) {
+            mob.getNavigation().stop();
+        }
+        if (grab.ticks % 20 == 0) {
+            ServerWorld world = player.getServerWorld();
+            target.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 30, 4, true, false, false));
+            target.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 30, 1, true, false, false));
+            target.damage(world.getDamageSources().playerAttack(player), 2.5F);
+            world.spawnParticles(SINEW, target.getX(), target.getBodyY(0.5), target.getZ(),
+                    10, 0.3, 0.4, 0.3, 0.02);
         }
     }
 

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_glass_pane_side_alt",
+  "textures": {
+    "edge": "astralblight:block/bio_grid_edge",
+    "pane": "astralblight:block/bio_grid"
+  }
+}

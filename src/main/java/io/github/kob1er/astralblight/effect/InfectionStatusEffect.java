@@ -1,5 +1,7 @@
 package io.github.kob1er.astralblight.effect;
 
+import io.github.kob1er.astralblight.entity.InfectedAnimal;
+import io.github.kob1er.astralblight.entity.InfectedAnimals;
 import io.github.kob1er.astralblight.player.PlayerInfection;
 import io.github.kob1er.astralblight.registry.ModEntities;
 import io.github.kob1er.astralblight.registry.ModSounds;
@@ -8,8 +10,10 @@ import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectCategory;
 import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.passive.CatEntity;
 import net.minecraft.entity.passive.PassiveEntity;
 import net.minecraft.entity.passive.TameableEntity;
+import net.minecraft.entity.passive.WolfEntity;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -44,9 +48,16 @@ public class InfectionStatusEffect extends StatusEffect {
 
     private void burst(ServerWorld world, PassiveEntity animal) {
         StatusEffectInstance instance = animal.getStatusEffect(this);
-        if (instance == null || instance.getDuration() > 20 || animal.hasCustomName()
-                || animal instanceof TameableEntity pet && pet.isTamed()
-                || world.getDifficulty() == Difficulty.PEACEFUL) {
+        if (instance == null || instance.getDuration() > 20) {
+            return;
+        }
+        if (animal instanceof TameableEntity pet && pet.isTamed()) {
+            if ((pet instanceof WolfEntity || pet instanceof CatEntity) && !(pet instanceof InfectedAnimal)) {
+                InfectedAnimals.infectPet(world, pet, null);
+            }
+            return;
+        }
+        if (animal.hasCustomName() || world.getDifficulty() == Difficulty.PEACEFUL) {
             return;
         }
         world.spawnParticles(ParticleTypes.DAMAGE_INDICATOR,
