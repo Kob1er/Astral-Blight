@@ -65,7 +65,7 @@ public final class ModItems {
     public static final Item BLUEPRINT = Registry.register(Registries.ITEM, AstralBlight.id("blueprint"),
             new Item(new Item.Settings().maxCount(16)));
     public static final Item PLASMA_THROWER = Registry.register(Registries.ITEM, AstralBlight.id("plasma_thrower"),
-            new PlasmaThrowerItem(new Item.Settings().maxDamage(200)));
+            new PlasmaThrowerItem(new Item.Settings().maxDamage(400)));
     public static final Item MEMBRANE_HELMET = armor("membrane_helmet", ModArmorMaterials.MEMBRANE,
             ArmorItem.Type.HELMET);
     public static final Item CHITIN_HELMET = armor("chitin_helmet", ModArmorMaterials.CHITIN, ArmorItem.Type.HELMET);

@@ -1,6 +1,7 @@
 package io.github.kob1er.astralblight.item;
 
 import io.github.kob1er.astralblight.entity.BlightCreature;
+import io.github.kob1er.astralblight.entity.InfectedAnimal;
 import io.github.kob1er.astralblight.infection.InfectionManager;
 import io.github.kob1er.astralblight.player.CleanerAbilities;
 import io.github.kob1er.astralblight.registry.ModItems;
@@ -24,7 +25,7 @@ import net.minecraft.world.World;
 
 /** Burns the blight off the ground and does double damage to the swarm. */
 public class PlasmaThrowerItem extends Item {
-    private static final int RANGE = 7;
+    private static final int RANGE = 9;
 
     public PlasmaThrowerItem(Settings settings) {
         super(settings);
@@ -104,13 +105,16 @@ public class PlasmaThrowerItem extends Item {
         for (LivingEntity victim : world.getEntitiesByClass(LivingEntity.class,
                 player.getBoundingBox().expand(RANGE), entity -> entity != player && entity.isAlive())) {
             Vec3d to = victim.getBoundingBox().getCenter().subtract(eye);
-            if (to.length() > RANGE || to.normalize().dotProduct(aim) < 0.9 || !player.canSee(victim)
+            if (to.length() > RANGE || to.normalize().dotProduct(aim) < 0.84 || !player.canSee(victim)
                     || victim instanceof TameableEntity pet && pet.isTamed()) {
                 continue;
             }
-            victim.setOnFireFor(4);
-            victim.damage(world.getDamageSources().playerAttack(player),
-                    victim instanceof BlightCreature ? 6.0F : 3.0F);
+            boolean blighted = victim instanceof BlightCreature || victim instanceof InfectedAnimal;
+            victim.setOnFireFor(5);
+            victim.damage(world.getDamageSources().playerAttack(player), blighted ? 10.0F : 6.5F);
+            Vec3d push = aim.multiply(0.32);
+            victim.addVelocity(push.x, 0.08, push.z);
+            victim.velocityModified = true;
         }
     }
 

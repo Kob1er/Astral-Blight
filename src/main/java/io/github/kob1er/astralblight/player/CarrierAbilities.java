@@ -13,6 +13,7 @@ import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.block.BlockState;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttribute;
 import net.minecraft.entity.attribute.EntityAttributeInstance;
@@ -38,16 +39,19 @@ import org.joml.Vector3f;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
-/** The strength of a Carrier's body, tendril grab, acid burst, dash, spike surge and life siphon. */
+/** The strength of a Carrier's body, tentacle flight, tendril grab, acid burst, dash, spike surge and life siphon. */
 public final class CarrierAbilities {
     private static final UUID HEALTH_ID = UUID.fromString("6f0a4c1e-5b0a-4f6e-9c55-0b6a3f1d2a11");
     private static final UUID ARMOR_ID = UUID.fromString("6f0a4c1e-5b0a-4f6e-9c55-0b6a3f1d2a13");
     private static final UUID TOUGHNESS_ID = UUID.fromString("6f0a4c1e-5b0a-4f6e-9c55-0b6a3f1d2a14");
     private static final UUID KNOCKBACK_ID = UUID.fromString("6f0a4c1e-5b0a-4f6e-9c55-0b6a3f1d2a12");
+    private static final UUID DAMAGE_ID = UUID.fromString("6f0a4c1e-5b0a-4f6e-9c55-0b6a3f1d2a15");
     private static final DustParticleEffect SINEW = new DustParticleEffect(new Vector3f(0.6F, 0.05F, 0.25F), 1.4F);
     private static final DustParticleEffect VIOLET_SLASH = new DustParticleEffect(new Vector3f(0.75F, 0.12F, 0.92F), 1.5F);
 
@@ -57,9 +61,14 @@ public final class CarrierAbilities {
     private static final Map<UUID, Integer> SPIKES_READY = new HashMap<>();
     private static final Map<UUID, Integer> SIPHON_READY = new HashMap<>();
 
+    /** Players currently granted double-space tentacle hover-flight by Astral Blight. */
+    private static final Set<UUID> TENDRIL_FLIGHT = new HashSet<>();
+    /** Grace ticks before losing tentacle grip when briefly crossing a gap. */
+    private static final Map<UUID, Integer> FLIGHT_GRACE = new HashMap<>();
+
     /** Hold victim for up to 6 seconds (120 ticks); pressing V again hurls the victim away. */
     private static final int GRAB_TICKS = 120;
-    private static final int GRAB_COOLDOWN = 160;
+    private static final int GRAB_COOLDOWN = 140;
     private static final Map<UUID, Grab> GRABS = new HashMap<>();
     private static final Map<UUID, Siphon> SIPHONS = new HashMap<>();
 
@@ -92,6 +101,8 @@ public final class CarrierAbilities {
                 server.execute(() -> {
                     release(handler.player, false);
                     SIPHONS.remove(handler.player.getUuid());
+                    TENDRIL_FLIGHT.remove(handler.player.getUuid());
+                    FLIGHT_GRACE.remove(handler.player.getUuid());
                 }));
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
             for (Grab grab : GRABS.values()) {
@@ -104,6 +115,8 @@ public final class CarrierAbilities {
             SIPHON_READY.clear();
             GRABS.clear();
             SIPHONS.clear();
+            TENDRIL_FLIGHT.clear();
+            FLIGHT_GRACE.clear();
         });
         ServerPlayNetworking.registerGlobalReceiver(ModPackets.GRAB,
                 (server, player, handler, buf, responseSender) -> server.execute(() -> {
@@ -157,33 +170,131 @@ public final class CarrierAbilities {
     }
 
     private static void tick(MinecraftServer server) {
+        int ticks = server.getTicks();
         for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
             hold(player);
             tickSiphon(player);
             boolean carrier = PlayerInfection.isCarrier(player);
-            // A Carrier lands on its feet from any height.
             if (carrier) {
                 player.fallDistance = 0.0F;
             }
-            if (server.getTicks() % 10 != 0 || !player.isAlive()) {
+            if (ticks % 4 == 0) {
+                tickTendrilFlight(player, carrier);
+            }
+            if (ticks % 10 != 0 || !player.isAlive()) {
                 continue;
             }
-            boolean grown = modifier(player, EntityAttributes.GENERIC_MAX_HEALTH, HEALTH_ID, 20.0, carrier);
-            modifier(player, EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, KNOCKBACK_ID, 0.6, carrier);
-            // As good as netherite while in monstrous form; when disguised as human, Alpha wears real armor.
+            boolean alpha = PlayerInfection.isAlpha(player);
+            double bonusHp = alpha ? 40.0 : 30.0;
+            double bonusDmg = alpha ? 6.0 : 4.0;
+            boolean grown = modifier(player, EntityAttributes.GENERIC_MAX_HEALTH, HEALTH_ID, bonusHp, carrier);
+            modifier(player, EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, KNOCKBACK_ID, 0.8, carrier);
+            modifier(player, EntityAttributes.GENERIC_ATTACK_DAMAGE, DAMAGE_ID, bonusDmg, carrier);
+            // Superior natural carapace while in monstrous form; disguised Alpha wears real armor.
             boolean naturalArmor = carrier && !PlayerInfection.isDisguised(player);
-            modifier(player, EntityAttributes.GENERIC_ARMOR, ARMOR_ID, 20.0, naturalArmor);
-            modifier(player, EntityAttributes.GENERIC_ARMOR_TOUGHNESS, TOUGHNESS_ID, 12.0, naturalArmor);
+            modifier(player, EntityAttributes.GENERIC_ARMOR, ARMOR_ID, alpha ? 24.0 : 22.0, naturalArmor);
+            modifier(player, EntityAttributes.GENERIC_ARMOR_TOUGHNESS, TOUGHNESS_ID, alpha ? 16.0 : 14.0, naturalArmor);
             if (grown && carrier) {
-                player.heal(20.0F);
+                player.heal((float) bonusHp);
             } else if (player.getHealth() > player.getMaxHealth()) {
                 player.setHealth(player.getMaxHealth());
             }
             if (carrier) {
-                // Strength II.
                 player.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, 40, 1, true, false, false));
+                player.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 40, 0, true, false, false));
             }
         }
+    }
+
+    /**
+     * Grants native double-space creative-like flight whenever a monstrous Carrier's tentacles
+     * can reach solid blocks (within 8 blocks in any direction). Leaving solid reach drops grip.
+     */
+    private static void tickTendrilFlight(ServerPlayerEntity player, boolean carrier) {
+        UUID id = player.getUuid();
+        if (player.getAbilities().creativeMode || player.isSpectator()) {
+            TENDRIL_FLIGHT.remove(id);
+            FLIGHT_GRACE.remove(id);
+            return;
+        }
+        boolean eligible = carrier && player.isAlive() && !PlayerInfection.isDisguised(player);
+        boolean anchored = eligible && hasSolidAnchor(player.getServerWorld(), player);
+        if (anchored) {
+            FLIGHT_GRACE.put(id, 3); // 12 ticks (0.6s) grace over small gaps
+        } else {
+            int left = FLIGHT_GRACE.getOrDefault(id, 0);
+            if (eligible && left > 0) {
+                FLIGHT_GRACE.put(id, left - 1);
+                anchored = true;
+            } else {
+                FLIGHT_GRACE.remove(id);
+            }
+        }
+
+        if (anchored) {
+            boolean changed = false;
+            if (!player.getAbilities().allowFlying) {
+                player.getAbilities().allowFlying = true;
+                changed = true;
+            }
+            if (Math.abs(player.getAbilities().getFlySpeed() - 0.068F) > 0.002F) {
+                player.getAbilities().setFlySpeed(0.068F);
+                changed = true;
+            }
+            TENDRIL_FLIGHT.add(id);
+            if (changed) {
+                player.sendAbilitiesUpdate();
+            }
+        } else if (TENDRIL_FLIGHT.remove(id)) {
+            player.getAbilities().flying = false;
+            player.getAbilities().allowFlying = false;
+            player.getAbilities().setFlySpeed(0.05F);
+            player.sendAbilitiesUpdate();
+        }
+    }
+
+    /** True if any solid block is within 8 blocks for the Carrier's tentacles to grip. */
+    private static boolean hasSolidAnchor(ServerWorld world, ServerPlayerEntity player) {
+        BlockPos origin = player.getBlockPos();
+        BlockPos.Mutable pos = new BlockPos.Mutable();
+        // Fast vertical check (ground beneath & ceiling above)
+        for (int dy = -1; dy >= -8; dy--) {
+            pos.set(origin.getX(), origin.getY() + dy, origin.getZ());
+            if (isGrippable(world, pos)) {
+                return true;
+            }
+        }
+        for (int dy = 2; dy <= 8; dy++) {
+            pos.set(origin.getX(), origin.getY() + dy, origin.getZ());
+            if (isGrippable(world, pos)) {
+                return true;
+            }
+        }
+        // Fast 3D sparse grid within radius 8 (step 2 -> checks walls, pillars, trees, cliffs in all directions)
+        for (int r = 2; r <= 8; r += 2) {
+            for (int dx = -r; dx <= r; dx += 2) {
+                for (int dz = -r; dz <= r; dz += 2) {
+                    if (Math.abs(dx) != r && Math.abs(dz) != r) {
+                        continue;
+                    }
+                    if (dx * dx + dz * dz > 68) {
+                        continue;
+                    }
+                    for (int dy = -4; dy <= 4; dy += 2) {
+                        pos.set(origin.getX() + dx, origin.getY() + dy, origin.getZ() + dz);
+                        if (isGrippable(world, pos)) {
+                            return true;
+                        }
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    private static boolean isGrippable(ServerWorld world, BlockPos pos) {
+        BlockState state = world.getBlockState(pos);
+        return !state.isAir() && !state.getCollisionShape(world, pos).isEmpty();
     }
 
     /** Adds, updates or removes a modifier. True if it was added or changed just now. */
@@ -215,9 +326,9 @@ public final class CarrierAbilities {
 
     private static void cleave(ServerPlayerEntity player, LivingEntity struck) {
         ServerWorld world = player.getServerWorld();
-        for (LivingEntity other : world.getEntitiesByClass(LivingEntity.class, struck.getBoundingBox().expand(2.5),
+        for (LivingEntity other : world.getEntitiesByClass(LivingEntity.class, struck.getBoundingBox().expand(2.8),
                 entity -> entity != struck && isEnemy(player, entity))) {
-            other.damage(world.getDamageSources().playerAttack(player), 5.0F);
+            other.damage(world.getDamageSources().playerAttack(player), 7.0F);
             world.spawnParticles(SINEW, other.getX(), other.getBodyY(0.5), other.getZ(), 12, 0.3, 0.3, 0.3, 0.0);
         }
     }
@@ -244,10 +355,10 @@ public final class CarrierAbilities {
         target.setNoGravity(grab.hadNoGravity);
         if (hurl && target.isAlive() && target.getWorld() == player.getWorld()) {
             Vec3d aim = player.getRotationVec(1.0F);
-            target.setVelocity(aim.x * 2.1, Math.max(0.35, aim.y * 1.4 + 0.4), aim.z * 2.1);
+            target.setVelocity(aim.x * 2.2, Math.max(0.35, aim.y * 1.4 + 0.4), aim.z * 2.2);
             target.velocityModified = true;
             ServerWorld world = player.getServerWorld();
-            target.damage(world.getDamageSources().playerAttack(player), 4.0F);
+            target.damage(world.getDamageSources().playerAttack(player), 6.0F);
             world.spawnParticles(SINEW, target.getX(), target.getBodyY(0.5), target.getZ(),
                     20, 0.4, 0.4, 0.4, 0.08);
             world.playSound(null, player.getBlockPos(), ModSounds.DASH, SoundCategory.PLAYERS, 1.2F, 1.2F);
@@ -284,7 +395,7 @@ public final class CarrierAbilities {
         if (!CarrierPowers.ready(player, GRAB_READY, GRAB_COOLDOWN, 2)) {
             return;
         }
-        target.damage(world.getDamageSources().playerAttack(player), 4.0F);
+        target.damage(world.getDamageSources().playerAttack(player), 5.0F);
         target.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 40, 4, true, false, false));
         target.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 40, 1, true, false, false));
         Grab grab = new Grab(target);
@@ -322,7 +433,7 @@ public final class CarrierAbilities {
             ServerWorld world = player.getServerWorld();
             target.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 30, 4, true, false, false));
             target.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 30, 1, true, false, false));
-            target.damage(world.getDamageSources().playerAttack(player), 2.5F);
+            target.damage(world.getDamageSources().playerAttack(player), 3.5F);
             world.spawnParticles(SINEW, target.getX(), target.getBodyY(0.5), target.getZ(),
                     10, 0.3, 0.4, 0.3, 0.02);
         }
@@ -330,7 +441,7 @@ public final class CarrierAbilities {
 
     /** A fan of five acid blobs with a glowing toxic muzzle blast. */
     private static void acid(ServerPlayerEntity player) {
-        if (player.isSpectator() || !CarrierPowers.ready(player, ACID_READY, 140, 3)) {
+        if (player.isSpectator() || !CarrierPowers.ready(player, ACID_READY, 110, 3)) {
             return;
         }
         ServerWorld world = player.getServerWorld();
@@ -345,12 +456,12 @@ public final class CarrierAbilities {
             world.spawnEntity(blob);
         }
         world.playSound(null, player.getBlockPos(), ModSounds.SCOUT_SPIT, SoundCategory.PLAYERS, 2.0F, 0.6F);
-        player.addExhaustion(3.0F);
+        player.addExhaustion(2.0F);
     }
 
     /** A ferocious void-claw lunge tearing through whatever is ahead. */
     private static void dash(ServerPlayerEntity player) {
-        if (player.isSpectator() || !CarrierPowers.ready(player, DASH_READY, 70, 4)) {
+        if (player.isSpectator() || !CarrierPowers.ready(player, DASH_READY, 60, 4)) {
             return;
         }
         ServerWorld world = player.getServerWorld();
@@ -363,20 +474,20 @@ public final class CarrierAbilities {
         player.setVelocity(aim.x * 1.95, Math.max(0.32, aim.y * 1.3 + 0.2), aim.z * 1.95);
         player.velocityModified = true;
         for (LivingEntity victim : world.getEntitiesByClass(LivingEntity.class,
-                player.getBoundingBox().stretch(aim.multiply(7.0)).expand(1.2),
+                player.getBoundingBox().stretch(aim.multiply(7.5)).expand(1.3),
                 entity -> isEnemy(player, entity))) {
-            victim.damage(world.getDamageSources().playerAttack(player), 10.0F);
+            victim.damage(world.getDamageSources().playerAttack(player), 13.0F);
             world.spawnParticles(SINEW, victim.getX(), victim.getBodyY(0.5), victim.getZ(),
                     16, 0.35, 0.4, 0.35, 0.05);
         }
         world.spawnParticles(VIOLET_SLASH, start.x, start.y, start.z, 26, 0.5, 0.6, 0.5, 0.08);
         world.playSound(null, player.getBlockPos(), ModSounds.DASH, SoundCategory.PLAYERS, 1.6F, 0.9F);
-        player.addExhaustion(2.0F);
+        player.addExhaustion(1.5F);
     }
 
     /** Erupts a line of giant jagged chitin spikes out of the earth in front of the Carrier. */
     private static void spikes(ServerPlayerEntity player) {
-        if (player.isSpectator() || !CarrierPowers.ready(player, SPIKES_READY, 120, 5)) {
+        if (player.isSpectator() || !CarrierPowers.ready(player, SPIKES_READY, 100, 5)) {
             return;
         }
         ServerWorld world = player.getServerWorld();
@@ -398,12 +509,12 @@ public final class CarrierAbilities {
             double sz = origin.z + flat.z * dist;
             int sy = findSurfaceY(world, (int) Math.floor(sx), (int) Math.floor(origin.y), (int) Math.floor(sz));
             heights[i] = sy;
-            Box box = new Box(sx - 1.8, sy - 1.5, sz - 1.8, sx + 1.8, sy + 4.2, sz + 1.8);
+            Box box = new Box(sx - 1.9, sy - 1.5, sz - 1.9, sx + 1.9, sy + 4.4, sz + 1.9);
             for (LivingEntity victim : world.getEntitiesByClass(LivingEntity.class, box,
                     entity -> isEnemy(player, entity) && !hit.contains(entity))) {
                 hit.add(victim);
-                victim.damage(world.getDamageSources().playerAttack(player), 11.0F);
-                victim.addVelocity(flat.x * 0.25, 0.78, flat.z * 0.25);
+                victim.damage(world.getDamageSources().playerAttack(player), 15.0F);
+                victim.addVelocity(flat.x * 0.25, 0.82, flat.z * 0.25);
                 victim.velocityModified = true;
                 victim.addStatusEffect(new StatusEffectInstance(ModEffects.INFECTION, 120, 1));
                 victim.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 60, 1));
@@ -413,7 +524,7 @@ public final class CarrierAbilities {
         AbilityVfx.send(player, AbilityVfx.SPIKES, 30, player.getId(), origin, flat, 14.0F, heights);
         world.playSound(null, player.getBlockPos(), ModSounds.BLIGHT_CRUNCH, SoundCategory.PLAYERS, 2.0F, 0.65F);
         world.playSound(null, player.getBlockPos(), ModSounds.SHOCKWAVE, SoundCategory.PLAYERS, 1.3F, 1.35F);
-        player.addExhaustion(3.5F);
+        player.addExhaustion(2.5F);
     }
 
     private static int findSurfaceY(ServerWorld world, int x, int baseY, int z) {
@@ -434,12 +545,12 @@ public final class CarrierAbilities {
         }
         ServerWorld world = player.getServerWorld();
         List<LivingEntity> victims = world.getEntitiesByClass(LivingEntity.class,
-                player.getBoundingBox().expand(10.5), entity -> isEnemy(player, entity) && player.canSee(entity));
+                player.getBoundingBox().expand(11.5), entity -> isEnemy(player, entity) && player.canSee(entity));
         if (victims.isEmpty()) {
             player.sendMessage(Text.translatable("message.astralblight.no_siphon_target"), true);
             return;
         }
-        if (!CarrierPowers.ready(player, SIPHON_READY, 240, 6)) {
+        if (!CarrierPowers.ready(player, SIPHON_READY, 180, 6)) {
             return;
         }
         player.swingHand(Hand.MAIN_HAND, true);
@@ -451,10 +562,10 @@ public final class CarrierAbilities {
             ids[i] = victims.get(i).getId();
         }
         SIPHONS.put(player.getUuid(), new Siphon(victims));
-        AbilityVfx.send(player, AbilityVfx.SIPHON, 70, player.getId(), player.getPos(), Vec3d.ZERO, 10.5F, ids);
+        AbilityVfx.send(player, AbilityVfx.SIPHON, 70, player.getId(), player.getPos(), Vec3d.ZERO, 11.5F, ids);
         world.playSound(null, player.getBlockPos(), ModSounds.STRIDER_TELEPORT, SoundCategory.PLAYERS, 1.5F, 0.7F);
         world.playSound(null, player.getBlockPos(), ModSounds.BLIGHT_HUM, SoundCategory.PLAYERS, 1.2F, 1.25F);
-        player.addExhaustion(3.0F);
+        player.addExhaustion(2.0F);
     }
 
     private static void tickSiphon(ServerPlayerEntity player) {
@@ -473,10 +584,10 @@ public final class CarrierAbilities {
         int drained = 0;
         for (LivingEntity victim : siphon.targets) {
             if (!victim.isAlive() || victim.isRemoved() || victim.getWorld() != world
-                    || victim.squaredDistanceTo(player) > 169.0) {
+                    || victim.squaredDistanceTo(player) > 196.0) {
                 continue;
             }
-            victim.damage(world.getDamageSources().magic(), 2.5F);
+            victim.damage(world.getDamageSources().magic(), 3.5F);
             victim.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 25, 1, true, false, false));
             victim.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 25, 0, true, false, false));
             world.spawnParticles(SINEW, victim.getX(), victim.getBodyY(0.5), victim.getZ(),
@@ -484,7 +595,7 @@ public final class CarrierAbilities {
             drained++;
         }
         if (drained > 0) {
-            player.heal(drained * 1.5F);
+            player.heal(drained * 2.5F);
             world.spawnParticles(VIOLET_SLASH, player.getX(), player.getBodyY(0.6), player.getZ(),
                     6, 0.35, 0.4, 0.35, 0.02);
         } else {

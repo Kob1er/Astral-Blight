@@ -53,7 +53,7 @@ import java.util.UUID;
  * and the full powers of an ascended Carrier.
  */
 public final class CarrierPowers {
-    private static final int SHOCKWAVE_COOLDOWN = 160;
+    private static final int SHOCKWAVE_COOLDOWN = 120;
     private static final int SUMMON_COOLDOWN = 900;
     private static final DustParticleEffect SHOCK_DUST = new DustParticleEffect(new Vector3f(0.75F, 0.1F, 0.85F), 2.0F);
     private static final DustParticleEffect CRIMSON_DUST = new DustParticleEffect(new Vector3f(0.85F, 0.08F, 0.32F), 1.6F);
@@ -98,7 +98,7 @@ public final class CarrierPowers {
                     && entity instanceof LivingEntity victim && victim.isAlive()
                     && attacker.getAttackCooldownProgress(0.5F) > 0.8F
                     && PlayerInfection.get(attacker) >= 75) {
-                attacker.heal(1.5F);
+                attacker.heal(PlayerInfection.isAlpha(attacker) ? 4.0F : PlayerInfection.isCarrier(attacker) ? 3.0F : 1.5F);
             }
             return ActionResult.PASS;
         });
@@ -240,7 +240,7 @@ public final class CarrierPowers {
                         && !(entity instanceof SporeScoutEntity scout && scout.isAllied())
                         && !(entity instanceof TameableEntity pet && pet.isTamed())
                         && !(entity instanceof ServerPlayerEntity other && PlayerInfection.isCarrier(other)))) {
-            victim.damage(world.getDamageSources().playerAttack(player), 14.0F);
+            victim.damage(world.getDamageSources().playerAttack(player), 18.0F);
             victim.takeKnockback(2.4, player.getX() - victim.getX(), player.getZ() - victim.getZ());
             victim.addVelocity(0.0, 0.35, 0.0);
             victim.velocityModified = true;

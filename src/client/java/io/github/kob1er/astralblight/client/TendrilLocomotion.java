@@ -4,6 +4,7 @@ import io.github.kob1er.astralblight.AstralBlight;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import net.minecraft.block.BlockState;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.network.ClientPlayerEntity;
@@ -14,7 +15,6 @@ import net.minecraft.client.render.WorldRenderer;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import org.joml.Matrix3f;
@@ -22,9 +22,10 @@ import org.joml.Matrix4f;
 
 /**
  * Tentacle locomotion for Carriers:
- * - Vertical climbing up walls (auto-grip when pushing into a wall or jumping next to one; sneak to cling in place).
- * - Horizontal high-speed tendril stride (1.25-block step-up + smooth boost when sprinting/wall-running).
- * - 3D animated anchoring tentacles dynamically reaching out and planting onto nearby walls & ground!
+ * - Double-tap Space to toggle full 3D creative-like tentacle hover-flight (enabled by server while
+ *   solid terrain is within 8 blocks).
+ * - Renders 6 organic 3D tentacles reaching out from the Carrier's back and gripping nearby walls,
+ *   floors, ceilings and pillars as you move through the air or sprint on the ground!
  */
 public final class TendrilLocomotion {
     private static final Identifier TEXTURE = AstralBlight.id("textures/entity/tendril.png");
@@ -44,72 +45,25 @@ public final class TendrilLocomotion {
         }
         animTick++;
         ClientPlayerEntity player = client.player;
-        boolean active = ClientCarriers.showsCarrierForm(player.getUuid())
-                && !player.isSpectator() && !player.getAbilities().flying;
+        boolean carrierForm = ClientCarriers.showsCarrierForm(player.getUuid()) && !player.isSpectator();
 
-        if (!active) {
+        if (!carrierForm) {
             if (player.getStepHeight() > 0.65F) {
                 player.setStepHeight(0.6F);
             }
             return;
         }
 
-        // Effortless 1.25-block vertical step-up on tentacles while moving horizontally
+        // Smooth 1.25-block step-up on tentacles while walking
         player.setStepHeight(1.25F);
 
-        boolean touchingWall = player.horizontalCollision || hasAdjacentWall(client.world, player);
-        Vec3d vel = player.getVelocity();
-        boolean movingForward = player.input != null && player.input.movementForward > 0.05F;
-        boolean movingSide = player.input != null && Math.abs(player.input.movementSideways) > 0.05F;
-        boolean jumping = player.input != null && player.input.jumping;
-
-        if (touchingWall) {
-            player.fallDistance = 0.0F;
-            if (player.isSneaking() && !jumping) {
-                // Cling firmly to wall with tentacles
-                player.setVelocity(vel.x * 0.4, 0.02, vel.z * 0.4);
-            } else if (jumping || movingForward) {
-                // Smooth vertical wall-climb on tentacles
-                double climbY = jumping ? 0.32 : 0.25;
-                player.setVelocity(vel.x, Math.max(vel.y, climbY), vel.z);
-            } else if (movingSide && !player.isOnGround()) {
-                // Horizontal wall-running along vertical surfaces!
-                Vec3d look = player.getRotationVec(1.0F);
-                Vec3d flat = new Vec3d(look.x, 0.0, look.z);
-                if (flat.lengthSquared() > 1e-4) {
-                    flat = flat.normalize();
-                    Vec3d right = new Vec3d(-flat.z, 0.0, flat.x);
-                    Vec3d run = right.multiply(-player.input.movementSideways * 0.34);
-                    player.setVelocity(run.x, Math.max(vel.y, 0.03), run.z);
-                }
-            } else if (!player.isOnGround() && vel.y < -0.1) {
-                // Slow tentacle slide down wall
-                player.setVelocity(vel.x, -0.08, vel.z);
-            }
-        } else if (player.isOnGround() && player.isSprinting() && (movingForward || movingSide)) {
-            // Horizontal tentacle-stride acceleration
+        if (!player.getAbilities().flying && player.isOnGround() && player.isSprinting()) {
+            Vec3d vel = player.getVelocity();
             double horiz = Math.hypot(vel.x, vel.z);
-            if (horiz > 0.05 && horiz < 0.44) {
+            if (horiz > 0.05 && horiz < 0.45) {
                 player.setVelocity(vel.x * 1.12, vel.y, vel.z * 1.12);
             }
         }
-    }
-
-    private static boolean hasAdjacentWall(World world, AbstractClientPlayerEntity player) {
-        BlockPos base = player.getBlockPos();
-        for (Direction dir : Direction.Type.HORIZONTAL) {
-            BlockPos side = base.offset(dir);
-            BlockPos sideUp = side.up();
-            if (world.getBlockState(side).isSolidBlock(world, side)
-                    || world.getBlockState(sideUp).isSolidBlock(world, sideUp)) {
-                double dx = (side.getX() + 0.5) - player.getX();
-                double dz = (side.getZ() + 0.5) - player.getZ();
-                if (dx * dx + dz * dz < 1.35) {
-                    return true;
-                }
-            }
-        }
-        return false;
     }
 
     private static void render(WorldRenderContext context) {
@@ -129,9 +83,9 @@ public final class TendrilLocomotion {
             if (player.isInvisible() || !ClientCarriers.showsCarrierForm(player.getUuid())) {
                 continue;
             }
-            boolean climbing = player.horizontalCollision || hasAdjacentWall(context.world(), player);
+            boolean flying = player.getAbilities().flying;
             boolean sprinting = player.isSprinting() || player.getVelocity().horizontalLengthSquared() > 0.035;
-            if (!climbing && !sprinting) {
+            if (!flying && !sprinting) {
                 continue;
             }
             boolean firstPerson = player == client.player && client.options.getPerspective().isFirstPerson();
@@ -145,40 +99,54 @@ public final class TendrilLocomotion {
             }
             Vec3d right = new Vec3d(-flat.z, 0.0, flat.x);
             float time = animTick + tickDelta;
+            int tentacleCount = flying ? 6 : 4;
 
-            // Render 4 dynamically stepping tentacles gripping nearby walls / ground!
-            for (int leg = 0; leg < 4; leg++) {
+            for (int leg = 0; leg < tentacleCount; leg++) {
                 int side = (leg % 2 == 0) ? -1 : 1;
-                boolean upper = leg < 2;
-                double phase = time * 0.35 + leg * 1.65;
-                double stride = Math.sin(phase) * 0.9;
-                double lift = Math.max(0.0, Math.cos(phase)) * 0.45;
+                int tier = leg / 2; // 0 = upper, 1 = mid, 2 = lower
+                double phase = time * 0.22 + leg * 1.15;
 
+                // Keep start behind/beside eyes in first-person so tentacles frame the screen cleanly
                 Vec3d start = firstPerson
-                        ? feet.add(0.0, player.getStandingEyeHeight() - (upper ? 0.35 : 0.65), 0.0)
-                            .add(right.multiply(side * 0.62)).add(flat.multiply(0.15))
-                        : feet.add(0.0, player.getHeight() * (upper ? 0.72 : 0.52), 0.0)
-                            .add(right.multiply(side * 0.25)).subtract(flat.multiply(0.22));
+                        ? feet.add(0.0, player.getStandingEyeHeight() - 0.3 - tier * 0.25, 0.0)
+                            .add(right.multiply(side * (0.72 + tier * 0.08))).subtract(flat.multiply(0.15))
+                        : feet.add(0.0, player.getHeight() * (0.74 - tier * 0.14), 0.0)
+                            .add(right.multiply(side * 0.26)).subtract(flat.multiply(0.24));
 
-                Vec3d ideal = climbing
-                        ? feet.add(0.0, (upper ? 1.55 : 0.55) + stride * 0.65, 0.0)
-                            .add(right.multiply(side * 1.15)).add(flat.multiply(0.95))
-                        : feet.add(0.0, 0.05 + lift, 0.0)
-                            .add(right.multiply(side * (upper ? 1.55 : 1.15)))
-                            .add(flat.multiply((upper ? 0.95 : -0.75) + stride));
+                // Search in this tentacle's sector for a real solid block to grip!
+                double angleOffset = side * (0.65 + tier * 0.72) + Math.sin(phase) * 0.18;
+                Vec3d sectorDir = flat.rotateY((float) angleOffset);
+                double yBias = flying
+                        ? (tier == 0 ? 0.35 : tier == 1 ? -0.35 : -0.85)
+                        : -0.75;
+                Vec3d rayDir = new Vec3d(sectorDir.x, yBias, sectorDir.z).normalize();
 
-                Vec3d anchor = snapToSolid(context.world(), ideal, start);
-                Vec3d mid = start.lerp(anchor, 0.5)
-                        .add(right.multiply(side * 0.55))
-                        .add(0.0, climbing ? 0.35 : 0.65, 0.0);
+                Vec3d anchor = findAnchor(context.world(), feet.add(0.0, 1.0, 0.0), rayDir, flying ? 9.0 : 3.5);
+                if (anchor == null) {
+                    if (flying) {
+                        // Try straight down/side fallback when hovering over ground
+                        anchor = findAnchor(context.world(), feet.add(0.0, 0.5, 0.0),
+                                new Vec3d(sectorDir.x * 0.45, -1.0, sectorDir.z * 0.45).normalize(), 9.5);
+                    }
+                    if (anchor == null) {
+                        continue;
+                    }
+                }
+
+                // Arch outward organically between back and anchor block
+                double dist = start.distanceTo(anchor);
+                Vec3d mid = start.lerp(anchor, 0.48)
+                        .add(right.multiply(side * Math.min(1.6, 0.55 + dist * 0.14)))
+                        .add(0.0, flying ? (0.45 + Math.sin(phase) * 0.22) : 0.65, 0.0);
 
                 Vec3d prev = start;
-                for (int s = 1; s <= 10; s++) {
-                    double t = s / 10.0;
+                int segs = flying ? 14 : 10;
+                for (int s = 1; s <= segs; s++) {
+                    double t = s / (double) segs;
                     Vec3d pt = start.multiply((1 - t) * (1 - t))
                             .add(mid.multiply(2 * t * (1 - t)))
                             .add(anchor.multiply(t * t));
-                    drawSegment(context, matrices, consumer, prev, pt, 0.095 - 0.045 * t);
+                    drawSegment(context, matrices, consumer, prev, pt, 0.105 - 0.055 * t);
                     prev = pt;
                 }
             }
@@ -186,15 +154,21 @@ public final class TendrilLocomotion {
         matrices.pop();
     }
 
-    private static Vec3d snapToSolid(World world, Vec3d ideal, Vec3d fallback) {
-        BlockPos bp = BlockPos.ofFloored(ideal);
-        for (int dy = 1; dy >= -2; dy--) {
-            BlockPos check = bp.up(dy);
-            if (world.getBlockState(check).isSolidBlock(world, check)) {
-                return new Vec3d(check.getX() + 0.5, check.getY() + 0.85, check.getZ() + 0.5);
+    /** Steps along a ray from the player to snap the tentacle tip onto a real solid block surface. */
+    private static Vec3d findAnchor(World world, Vec3d origin, Vec3d dir, double maxDist) {
+        BlockPos.Mutable pos = new BlockPos.Mutable();
+        for (double d = 1.1; d <= maxDist; d += 0.55) {
+            double px = origin.x + dir.x * d;
+            double py = origin.y + dir.y * d;
+            double pz = origin.z + dir.z * d;
+            pos.set((int) Math.floor(px), (int) Math.floor(py), (int) Math.floor(pz));
+            BlockState state = world.getBlockState(pos);
+            if (!state.isAir() && !state.getCollisionShape(world, pos).isEmpty()) {
+                // Anchor right on the surface we struck
+                return new Vec3d(px - dir.x * 0.2, py - dir.y * 0.2, pz - dir.z * 0.2);
             }
         }
-        return ideal;
+        return null;
     }
 
     private static void drawSegment(WorldRenderContext context, MatrixStack matrices, VertexConsumer consumer,
