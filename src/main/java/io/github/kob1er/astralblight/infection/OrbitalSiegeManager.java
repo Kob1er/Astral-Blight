@@ -205,6 +205,18 @@ public final class OrbitalSiegeManager {
         }
     }
 
+    /** Removes the Mother Core and Blight Core blocks when their chunk is loaded. */
+    public static void vaporizeCore(ServerWorld world, BlockPos core) {
+        for (BlockPos p : BlockPos.iterate(core.add(-3, -2, -3), core.add(3, 5, 3))) {
+            if (world.getBlockState(p).isOf(ModBlocks.MOTHER_CORE)
+                    || world.getBlockState(p).isOf(ModBlocks.BLIGHT_CORE)) {
+                world.setBlockState(p, Blocks.AIR.getDefaultState());
+            }
+        }
+        world.spawnParticles(ParticleTypes.EXPLOSION_EMITTER,
+                core.getX() + 0.5, core.getY() + 2.0, core.getZ() + 0.5, 8, 3.0, 4.0, 3.0, 0.0);
+    }
+
     private static void strike(ServerWorld world) {
         BlockPos firedFrom = beaconPos;
         BlockPos core = InfectionManager.motherCore(world);
@@ -215,15 +227,15 @@ public final class OrbitalSiegeManager {
         }
         setPylonsLit(world, firedFrom, false);
 
-        if (core != null && world.isChunkLoaded(core.getX() >> 4, core.getZ() >> 4)) {
-            for (BlockPos p : BlockPos.iterate(core.add(-3, -2, -3), core.add(3, 5, 3))) {
-                if (world.getBlockState(p).isOf(ModBlocks.MOTHER_CORE)
-                        || world.getBlockState(p).isOf(ModBlocks.BLIGHT_CORE)) {
-                    world.setBlockState(p, Blocks.AIR.getDefaultState());
-                }
+        InfectionState preState = InfectionState.get(world);
+        if (core != null) {
+            if (world.isChunkLoaded(core.getX() >> 4, core.getZ() >> 4)) {
+                vaporizeCore(world, core);
+                preState.pendingCoreRemoval = false;
+            } else {
+                preState.pendingCoreRemoval = true;
             }
-            world.spawnParticles(ParticleTypes.EXPLOSION_EMITTER,
-                    core.getX() + 0.5, core.getY() + 2.0, core.getZ() + 0.5, 8, 3.0, 4.0, 3.0, 0.0);
+            preState.markDirty();
         }
 
         Vec3d beaconTop = Vec3d.ofCenter(firedFrom).add(0.0, 0.6, 0.0);

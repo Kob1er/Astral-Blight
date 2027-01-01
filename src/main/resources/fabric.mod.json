@@ -4,12 +4,19 @@
   "version": "${version}",
   "name": "Astral Blight",
   "description": "A parasitic biomass from space takes over the world.",
-  "authors": ["Kob1er"],
+  "authors": [
+    "Kob1er"
+  ],
   "license": "All-Rights-Reserved",
+  "icon": "assets/astralblight/icon.png",
   "environment": "*",
   "entrypoints": {
-    "main": ["io.github.kob1er.astralblight.AstralBlight"],
-    "client": ["io.github.kob1er.astralblight.client.AstralBlightClient"]
+    "main": [
+      "io.github.kob1er.astralblight.AstralBlight"
+    ],
+    "client": [
+      "io.github.kob1er.astralblight.client.AstralBlightClient"
+    ]
   },
   "mixins": [
     {

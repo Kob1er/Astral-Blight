@@ -112,6 +112,17 @@ public final class InfectionManager {
         detectSleep(world, state);
         if (world.getTime() % 20 == 0) {
             tickPylons(world, state);
+            if (state.pendingCoreRemoval) {
+                BlockPos core = motherCore(world);
+                if (core == null) {
+                    state.pendingCoreRemoval = false;
+                    state.markDirty();
+                } else if (world.isChunkLoaded(core.getX() >> 4, core.getZ() >> 4)) {
+                    OrbitalSiegeManager.vaporizeCore(world, core);
+                    state.pendingCoreRemoval = false;
+                    state.markDirty();
+                }
+            }
         }
         boolean step = world.getTime() % INTERVAL_TICKS == 0;
         if (state.mode == InfectionState.Mode.SPREADING) {

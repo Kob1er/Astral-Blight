@@ -6,6 +6,7 @@ import io.github.kob1er.astralblight.registry.ModEntities;
 import io.github.kob1er.astralblight.registry.ModItems;
 import io.github.kob1er.astralblight.registry.ModSounds;
 import net.fabricmc.fabric.api.entity.event.v1.ServerEntityCombatEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
@@ -61,6 +62,28 @@ public final class InfectedAnimals {
                 }
             }
             return ActionResult.PASS;
+        });
+        // Untamed infected animals also hunt nearby villagers, not just players.
+        ServerTickEvents.END_WORLD_TICK.register(world -> {
+            if (world.getTime() % 20 != 0) {
+                return;
+            }
+            for (Entity e : world.iterateEntities()) {
+                if (!(e instanceof InfectedAnimal) || !(e instanceof MobEntity mob) || !mob.isAlive()) {
+                    continue;
+                }
+                if (mob instanceof TameableEntity pet && pet.isTamed()) {
+                    continue;
+                }
+                if (mob.getTarget() != null && mob.getTarget().isAlive()) {
+                    continue;
+                }
+                var villagers = world.getEntitiesByClass(VillagerEntity.class,
+                        mob.getBoundingBox().expand(12.0), LivingEntity::isAlive);
+                if (!villagers.isEmpty()) {
+                    mob.setTarget(villagers.get(0));
+                }
+            }
         });
         // A villager killed by a Carrier leaves the bone that tames infected pets.
         ServerEntityCombatEvents.AFTER_KILLED_OTHER_ENTITY.register((world, attacker, killed) -> {
