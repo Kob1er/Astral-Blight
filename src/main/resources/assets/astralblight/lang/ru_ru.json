@@ -287,5 +287,7 @@
   "advancements.astralblight.dawn.title": "Орбитальный рассвет",
   "advancements.astralblight.dawn.description": "Выдержи осаду Орбитального маяка и выжги Материнское ядро",
   "story.astralblight.alpha": "Левиафан пал, и Улей замер — а затем склонился. Теперь ты Альфа.",
-  "story.astralblight.dawn": "Столп синего пламени рассёк небеса. Материнское ядро мертво — мир начинает дышать снова."
+  "story.astralblight.dawn": "Столп синего пламени рассёк небеса. Материнское ядро мертво — мир начинает дышать снова.",
+  "command.astralblight.siege_skip": "Орбитальный маяк ускорен: до залпа осталось 5 секунд!",
+  "command.astralblight.no_siege": "Сейчас нет активной осады Орбитального маяка"
 }

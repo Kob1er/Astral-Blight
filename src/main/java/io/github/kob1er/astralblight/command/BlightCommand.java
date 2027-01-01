@@ -7,6 +7,7 @@ import io.github.kob1er.astralblight.infection.InfectionManager;
 import io.github.kob1er.astralblight.infection.InfectionState;
 import io.github.kob1er.astralblight.infection.MeteorManager;
 import io.github.kob1er.astralblight.infection.MeteorShower;
+import io.github.kob1er.astralblight.infection.OrbitalSiegeManager;
 import io.github.kob1er.astralblight.player.CoreHint;
 import io.github.kob1er.astralblight.block.MotherCoreBlock;
 import io.github.kob1er.astralblight.player.CleanerAbilities;
@@ -115,6 +116,15 @@ public final class BlightCommand {
                                             PlayerInfection.setPoints(p, CleanerAbilities.RANKS[lvl - 1]);
                                             return 1;
                                         })))
+                        .then(CommandManager.literal("siege_skip")
+                                .executes(context -> {
+                                    if (OrbitalSiegeManager.skipToFinale()) {
+                                        context.getSource().sendFeedback(() -> Text.translatable("command.astralblight.siege_skip"), false);
+                                        return 1;
+                                    }
+                                    context.getSource().sendError(Text.translatable("command.astralblight.no_siege"));
+                                    return 0;
+                                }))
                         .then(CommandManager.literal("status")
                                 .executes(context -> status(context.getSource())))));
     }

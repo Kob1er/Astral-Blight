@@ -287,5 +287,7 @@
   "advancements.astralblight.dawn.title": "Orbital Dawn",
   "advancements.astralblight.dawn.description": "Survive the Orbital Beacon siege and burn the Mother Core",
   "story.astralblight.alpha": "The Leviathan fell, and the Hive fell silent — then bowed. You are the Alpha now.",
-  "story.astralblight.dawn": "A pillar of blue fire split the heavens. The Mother Core is ash; green shoots will return."
+  "story.astralblight.dawn": "A pillar of blue fire split the heavens. The Mother Core is ash; green shoots will return.",
+  "command.astralblight.siege_skip": "Orbital Beacon fast-forwarded to 5 seconds before launch!",
+  "command.astralblight.no_siege": "No Orbital Beacon siege is currently active"
 }

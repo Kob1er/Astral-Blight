@@ -68,7 +68,15 @@ public final class AbilityVfxRenderer {
             for (int i = 0; i < count; i++) {
                 extra[i] = buf.readVarInt();
             }
-            client.execute(() -> EFFECTS.add(new Effect(type, duration, sourceId, start, end, radius, extra)));
+            client.execute(() -> {
+                if (type == AbilityVfx.BEACON_CHARGE) {
+                    EFFECTS.removeIf(existing -> existing.type == AbilityVfx.BEACON_CHARGE);
+                } else if (type == AbilityVfx.SKY_CLEAR) {
+                    ImpactEffects.startPurify(1.0F);
+                    ClientAtmosphere.startSkyClear();
+                }
+                EFFECTS.add(new Effect(type, duration, sourceId, start, end, radius, extra));
+            });
         });
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.world == null) {
@@ -110,6 +118,9 @@ public final class AbilityVfxRenderer {
                 case AbilityVfx.GRAPPLE -> renderGrapple(context, matrices, glow, e, progress, time, tickDelta);
                 case AbilityVfx.BEAM -> renderBeam(matrices, glow, e, progress, time);
                 case AbilityVfx.SHIELD -> renderShield(context, matrices, glow, e, progress, time, tickDelta);
+                case AbilityVfx.BEACON_CHARGE -> renderBeaconCharge(matrices, glow, e, time);
+                case AbilityVfx.BEACON_FIRE -> renderBeaconFire(matrices, glow, e, progress, time);
+                case AbilityVfx.SKY_CLEAR -> renderSkyClear(matrices, glow, e, progress, time);
                 default -> { }
             }
         }
@@ -459,6 +470,172 @@ public final class AbilityVfxRenderer {
                 }
                 prev = pt;
             }
+        }
+    }
+
+
+    private static void renderBeaconCharge(MatrixStack matrices, VertexConsumer glow, Effect e, float time) {
+        float charge = MathHelper.clamp(e.radius, 0.02F, 1.0F);
+        Vec3d center = e.start;
+        Vec3d core = center.add(0.0, 2.35, 0.0);
+        double spin = time * (0.12 + charge * 0.42);
+        float intensity = 0.55F + charge * 0.45F;
+
+        drawFlatRing(matrices, glow, center.subtract(0.0, 0.42, 0.0), 2.95, 3.35, 40,
+                52, 214, 255, 0.45F + charge * 0.45F);
+
+        double[][] offsets = {{0, -3}, {0, 3}, {3, 0}, {-3, 0}};
+        for (int p = 0; p < 4; p++) {
+            Vec3d pylonTop = center.add(offsets[p][0], 0.55, offsets[p][1]);
+            Vec3d mid = pylonTop.lerp(core, 0.5).add(0.0, 0.95 + Math.sin(time * 0.25 + p) * 0.2, 0.0);
+            Vec3d prev = pylonTop;
+            for (int s = 1; s <= 10; s++) {
+                double t = s / 10.0;
+                Vec3d pt = pylonTop.multiply((1 - t) * (1 - t))
+                        .add(mid.multiply(2 * t * (1 - t)))
+                        .add(core.multiply(t * t));
+                double pulse = 0.5 + 0.5 * Math.sin((t * 6.0 - time * 0.45) * Math.PI);
+                double width = 0.08 + charge * 0.12 + pulse * 0.07;
+                drawBeam(matrices, glow, prev, pt, width,
+                        (int) (75 + 165 * pulse * charge), (int) (215 + 35 * pulse), 255, intensity);
+                prev = pt;
+            }
+            drawFlatRing(matrices, glow, pylonTop.add(0.0, 0.05, 0.0), 0.18, 0.58 + charge * 0.2, 16,
+                    92, 238, 255, intensity);
+        }
+
+        double coreR = 0.35 + charge * 1.15 + Math.sin(time * 0.4) * 0.06;
+        Vec3d axX = new Vec3d(Math.cos(spin), 0.0, Math.sin(spin));
+        Vec3d axZ = new Vec3d(-Math.sin(spin), 0.0, Math.cos(spin));
+        Vec3d axY = new Vec3d(0.0, 1.0, 0.0);
+        drawOrientedRing(matrices, glow, core, axX, axY, coreR * 0.65, 0.28 + charge * 0.2, 24,
+                215, 250, 255, intensity);
+        drawOrientedRing(matrices, glow, core, axZ, axY, coreR * 0.65, 0.28 + charge * 0.2, 24,
+                110, 238, 255, intensity);
+        drawOrientedRing(matrices, glow, core, axX, axZ, coreR * 0.68, 0.24 + charge * 0.18, 24,
+                255, 224, 118, intensity * 0.9F);
+
+        double gyroR = 1.15 + charge * 1.1;
+        Vec3d tiltA = new Vec3d(Math.cos(spin * 1.3), Math.sin(spin * 0.7) * 0.55, Math.sin(spin * 1.3)).normalize();
+        Vec3d tiltB = safeNorm(tiltA.crossProduct(new Vec3d(0.0, 1.0, 0.0)));
+        drawOrientedRing(matrices, glow, core, tiltA, tiltB, gyroR, 0.14 + charge * 0.12, 28,
+                255, 206, 68, 0.55F + charge * 0.45F);
+
+        Vec3d tiltC = new Vec3d(Math.cos(-spin * 1.1), 0.65, Math.sin(-spin * 1.1)).normalize();
+        Vec3d tiltD = safeNorm(tiltC.crossProduct(new Vec3d(1.0, 0.0, 0.0)));
+        drawOrientedRing(matrices, glow, core, tiltC, tiltD, gyroR * 1.22, 0.12 + charge * 0.1, 28,
+                64, 224, 255, 0.5F + charge * 0.45F);
+
+        Vec3d skyTop = center.add(0.0, 150.0, 0.0);
+        double beamWidth = 0.14 + charge * 0.72;
+        drawBeam(matrices, glow, core, skyTop, beamWidth, 56, 214, 255, 0.45F + charge * 0.5F);
+        drawBeam(matrices, glow, core, skyTop, beamWidth * 0.42, 232, 252, 255, 0.6F + charge * 0.4F);
+
+        Vec3d prevH = null;
+        for (int s = 0; s <= 28; s++) {
+            double h = s * 1.6;
+            double a = s * 0.65 - time * (0.35 + charge * 0.45);
+            double hr = 0.65 + charge * 0.75;
+            Vec3d pt = core.add(Math.cos(a) * hr, h, Math.sin(a) * hr);
+            if (prevH != null) {
+                float hFade = (1.0F - s / 29.0F) * (0.45F + charge * 0.55F);
+                drawBeam(matrices, glow, prevH, pt, 0.09 + charge * 0.06, 255, 220, 96, hFade);
+            }
+            prevH = pt;
+        }
+    }
+
+    private static void renderBeaconFire(MatrixStack matrices, VertexConsumer glow, Effect e, float p, float time) {
+        float env = p < 0.08F ? p / 0.08F
+                : p < 0.65F ? 1.0F
+                : (1.0F - p) / 0.35F;
+        Vec3d base = e.start;
+        Vec3d tip = base.lerp(e.end, Math.min(1.0, p * 7.0));
+        double width = e.radius * (0.65 + 0.45 * env);
+
+        drawBeam(matrices, glow, base, tip, width * 1.25, 255, 214, 96, env * 0.48F);
+        drawBeam(matrices, glow, base, tip, width * 0.85, 58, 224, 255, env * 0.88F);
+        drawBeam(matrices, glow, base, tip, width * 0.42, 245, 254, 255, env);
+
+        for (int strand = 0; strand < 2; strand++) {
+            Vec3d prev = null;
+            for (int s = 0; s <= 32; s++) {
+                double t = s / 32.0;
+                double y = t * 110.0;
+                double a = t * Math.PI * 10.0 - time * 0.55 + strand * Math.PI;
+                double r = width * 1.35 + Math.sin(t * Math.PI) * 1.2;
+                Vec3d pt = base.add(Math.cos(a) * r, y, Math.sin(a) * r);
+                if (prev != null) {
+                    if (strand == 0) {
+                        drawBeam(matrices, glow, prev, pt, 0.28 * env, 255, 222, 86, env * 0.9F);
+                    } else {
+                        drawBeam(matrices, glow, prev, pt, 0.28 * env, 118, 244, 255, env * 0.9F);
+                    }
+                }
+                prev = pt;
+            }
+        }
+
+        for (int i = 0; i < 6; i++) {
+            double cycle = ((time * 0.045) + i / 6.0) % 1.0;
+            double ry = cycle * 120.0;
+            double rr = width * (1.2 + (1.0 - cycle) * 1.4);
+            float rFade = env * (float) Math.sin(cycle * Math.PI);
+            drawRingRibbon(matrices, glow, base.add(0.0, ry, 0.0), rr, 1.4, 28,
+                    164, 246, 255, rFade * 0.85F);
+        }
+
+        for (int i = 0; i < 3; i++) {
+            float local = MathHelper.clamp((p - i * 0.12F) / 0.65F, 0.0F, 1.0F);
+            if (local <= 0.0F || local >= 1.0F) {
+                continue;
+            }
+            double gr = 1.5 + 26.0 * Math.pow(local, 0.55);
+            float gFade = (1.0F - local) * (1.0F - local * 0.3F);
+            drawRingRibbon(matrices, glow, base.add(0.0, 0.15, 0.0), gr, 2.2 * gFade, 36,
+                    92, 232, 255, gFade * 0.85F);
+            drawFlatRing(matrices, glow, base.add(0.0, 0.08, 0.0), Math.max(0.2, gr - 2.2), gr, 36,
+                    255, 224, 108, gFade * 0.7F);
+        }
+    }
+
+    private static void renderSkyClear(MatrixStack matrices, VertexConsumer glow, Effect e, float p, float time) {
+        Vec3d apex = e.start;
+        float wp = MathHelper.clamp((p - 0.05F) / 0.95F, 0.0F, 1.0F);
+        if (wp <= 0.0F) {
+            return;
+        }
+        float fade = wp < 0.12F ? wp / 0.12F : (float) Math.pow(1.0F - (wp - 0.12F) / 0.88F, 1.25);
+
+        double waveR = 5.0 + e.radius * Math.pow(wp, 0.62);
+        double trailR = Math.max(1.0, waveR - 22.0);
+        drawFlatRing(matrices, glow, apex, trailR, waveR, 64, 108, 240, 255, fade * 0.92F);
+        drawFlatRing(matrices, glow, apex.add(0.0, 1.5, 0.0), Math.max(1.0, waveR * 0.72 - 14.0), waveR * 0.72, 56,
+                255, 228, 120, fade * 0.75F);
+        drawRingRibbon(matrices, glow, apex.subtract(0.0, 6.0, 0.0), waveR, 12.0 * fade, 56,
+                168, 248, 255, fade * 0.7F);
+
+        for (int i = 1; i <= 3; i++) {
+            double frac = i / 4.0;
+            double rr = waveR * Math.cos(frac * 0.9);
+            double dy = -Math.sin(frac * 0.9) * 28.0 * wp;
+            drawRingRibbon(matrices, glow, apex.add(0.0, dy, 0.0), rr, 5.5 * fade, 48,
+                    84, 226, 255, fade * 0.45F);
+        }
+
+        int rays = 12;
+        double rayLen = 14.0 + waveR * 0.78;
+        for (int i = 0; i < rays; i++) {
+            double a = i * (Math.PI * 2.0 / rays) + time * 0.008;
+            Vec3d outer = apex.add(Math.cos(a) * rayLen, -14.0 * wp, Math.sin(a) * rayLen);
+            drawBeam(matrices, glow, apex, outer, 1.8 * fade,
+                    i % 2 == 0 ? 255 : 152, i % 2 == 0 ? 236 : 246, i % 2 == 0 ? 156 : 255, fade * 0.65F);
+        }
+
+        if (e.end.squaredDistanceTo(apex.x, e.end.y, apex.z) > 100.0 && wp < 0.7F) {
+            float coreFade = 1.0F - wp / 0.7F;
+            drawBeam(matrices, glow, e.end.add(0.0, 140.0, 0.0), e.end, 2.4 * coreFade, 68, 228, 255, coreFade * 0.9F);
+            drawBeam(matrices, glow, e.end.add(0.0, 140.0, 0.0), e.end, 1.1 * coreFade, 245, 255, 255, coreFade);
         }
     }
 

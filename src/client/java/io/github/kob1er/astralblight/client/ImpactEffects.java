@@ -5,16 +5,27 @@ import net.minecraft.client.gui.DrawContext;
 
 public final class ImpactEffects {
     private static final int SHAKE_TICKS = 60;
-    private static final int FLASH_TICKS = 20;
+    private static final int FLASH_TICKS = 24;
+    private static final int CRIMSON = 0x7A0014;
+    private static final int DAWN_CYAN = 0x8CEEFF;
 
     private static int age = SHAKE_TICKS;
     private static float strength;
+    private static int flashColor = CRIMSON;
 
     private ImpactEffects() {
     }
 
     public static void start(float impactStrength) {
         strength = impactStrength;
+        flashColor = CRIMSON;
+        age = 0;
+    }
+
+    /** Radiant cyan-white dawn flash & tremor when the Orbital Beacon fires into the sky. */
+    public static void startPurify(float impactStrength) {
+        strength = impactStrength;
+        flashColor = DAWN_CYAN;
         age = 0;
     }
 
@@ -24,7 +35,6 @@ public final class ImpactEffects {
         }
     }
 
-    /** Camera shake in degrees for the current frame. */
     public static float shake(float tickDelta, float phase) {
         if (age >= SHAKE_TICKS) {
             return 0.0F;
@@ -39,7 +49,8 @@ public final class ImpactEffects {
             return;
         }
         float fade = Math.max(0.0F, 1.0F - (age + tickDelta) / FLASH_TICKS);
-        int alpha = (int) (200 * strength * fade);
-        context.fill(0, 0, context.getScaledWindowWidth(), context.getScaledWindowHeight(), (alpha << 24) | 0x7A0014);
+        int maxAlpha = flashColor == DAWN_CYAN ? 225 : 200;
+        int alpha = (int) (maxAlpha * strength * fade);
+        context.fill(0, 0, context.getScaledWindowWidth(), context.getScaledWindowHeight(), (alpha << 24) | flashColor);
     }
 }

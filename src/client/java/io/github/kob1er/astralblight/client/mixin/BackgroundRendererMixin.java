@@ -47,7 +47,7 @@ public abstract class BackgroundRendererMixin {
             RenderSystem.clearColor(red, green, blue, 0.0F);
             return;
         }
-        if (ClientAtmosphere.intensity() <= 0.01F || camera.getSubmersionType() != CameraSubmersionType.NONE) {
+        if (!ClientAtmosphere.hasEffect() || camera.getSubmersionType() != CameraSubmersionType.NONE) {
             return;
         }
         Vec3d color = ClientAtmosphere.tintFog(new Vec3d(red, green, blue));
