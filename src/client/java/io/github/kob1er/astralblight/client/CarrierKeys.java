@@ -14,16 +14,18 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import org.lwjgl.glfw.GLFW;
 
-/** The five ability keys of both paths, and the list of powers on screen. */
+/** The seven ability keys of both paths, and the list of powers on screen. */
 public final class CarrierKeys {
     private static final String CATEGORY = "key.categories.astralblight";
     /** The order matches the cooldown index sent by the server. */
-    private static final String[] NAMES = {"shockwave", "summon", "grab", "acid", "dash"};
-    private static final String[] CLEANER_NAMES = {"pulse", "scan", "inject", "grenade", "grapple"};
+    private static final String[] NAMES = {"shockwave", "summon", "grab", "acid", "dash", "spikes", "siphon"};
+    private static final String[] CLEANER_NAMES = {"pulse", "scan", "inject", "grenade", "grapple", "beam", "shield"};
     private static final Identifier[] PACKETS = {
-            ModPackets.SHOCKWAVE, ModPackets.SUMMON, ModPackets.GRAB, ModPackets.ACID, ModPackets.DASH};
+            ModPackets.SHOCKWAVE, ModPackets.SUMMON, ModPackets.GRAB, ModPackets.ACID, ModPackets.DASH,
+            ModPackets.SPIKES, ModPackets.SIPHON};
     private static final int[] DEFAULTS = {
-            GLFW.GLFW_KEY_R, GLFW.GLFW_KEY_G, GLFW.GLFW_KEY_V, GLFW.GLFW_KEY_B, GLFW.GLFW_KEY_Z};
+            GLFW.GLFW_KEY_R, GLFW.GLFW_KEY_G, GLFW.GLFW_KEY_V, GLFW.GLFW_KEY_B, GLFW.GLFW_KEY_Z,
+            GLFW.GLFW_KEY_X, GLFW.GLFW_KEY_C};
     private static final KeyBinding[] KEYS = new KeyBinding[NAMES.length];
     private static final int[] COOLDOWNS = new int[NAMES.length];
     private static int points;
@@ -39,7 +41,11 @@ public final class CarrierKeys {
         ClientPlayNetworking.registerGlobalReceiver(ModPackets.COOLDOWN, (client, handler, buf, responseSender) -> {
             int ability = buf.readVarInt();
             int ticks = buf.readVarInt();
-            client.execute(() -> COOLDOWNS[ability] = ticks);
+            client.execute(() -> {
+                if (ability >= 0 && ability < COOLDOWNS.length) {
+                    COOLDOWNS[ability] = ticks;
+                }
+            });
         });
         ClientPlayNetworking.registerGlobalReceiver(ModPackets.CLEANER_STATE,
                 (client, handler, buf, responseSender) -> {

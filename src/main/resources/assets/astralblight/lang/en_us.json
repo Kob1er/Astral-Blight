@@ -230,8 +230,8 @@
   "rank.astralblight.4": "Warden of the Dawn",
   "title.astralblight.rank_up": "A new rank",
   "message.astralblight.rank2": "Disinfector. You are issued an injector and fire grenades, and your body is hardier.",
-  "message.astralblight.rank3": "Liquidator. The grappling hook is yours. The swarm has learned your name.",
-  "message.astralblight.rank4": "Warden of the Dawn. Your tools recharge twice as fast and the pulse reaches further. Only the core remains.",
+  "message.astralblight.rank3": "Liquidator. The grappling hook and plasma beam are yours. The swarm has learned your name.",
+  "message.astralblight.rank4": "Warden of the Dawn. Aegis dome unlocked, cooldowns halved and the pulse reaches further. Only the core remains.",
   "message.astralblight.locked": "Unlocks at rank: %s",
   "message.astralblight.scan": "Swarm creatures nearby: %s",
   "message.astralblight.no_anchor": "Nothing to hook onto",
@@ -240,5 +240,12 @@
   "item.astralblight.ichor_bucket": "Ichor Bucket",
   "block.astralblight.reinforced_chitin": "Reinforced Chitin",
   "block.astralblight.bio_grid": "Bio-Grid",
-  "message.astralblight.pet_infected": "The blight takes root in your pet"
+  "message.astralblight.pet_infected": "The blight takes root in your pet",
+  "key.astralblight.spikes": "Path ability 6",
+  "key.astralblight.siphon": "Path ability 7",
+  "hud.astralblight.spikes": "Spike surge",
+  "hud.astralblight.siphon": "Life siphon",
+  "hud.astralblight.beam": "Plasma beam",
+  "hud.astralblight.shield": "Aegis dome",
+  "message.astralblight.no_siphon_target": "No living targets nearby to siphon"
 }

@@ -13,7 +13,7 @@ public final class ModPackets {
     /** Server to client: float blight intensity (0..1) around the receiving player. */
     public static final Identifier ATMOSPHERE = AstralBlight.id("atmosphere");
 
-    /** Client to server, no data: the Carrier's powers. */
+    /** Client to server, no data: the path abilities (7 slots shared by Carrier & Cleaner). */
     public static final Identifier SHOCKWAVE = AstralBlight.id("shockwave");
     public static final Identifier SUMMON = AstralBlight.id("summon");
 
@@ -23,11 +23,17 @@ public final class ModPackets {
     public static final Identifier GRAB = AstralBlight.id("grab");
     public static final Identifier ACID = AstralBlight.id("acid");
     public static final Identifier DASH = AstralBlight.id("dash");
+    public static final Identifier SPIKES = AstralBlight.id("spikes");
+    public static final Identifier SIPHON = AstralBlight.id("siphon");
+
     /** Server to client: varint ability index, varint cooldown in ticks. */
     public static final Identifier COOLDOWN = AstralBlight.id("cooldown");
 
     /** Server to client: carrier entity id, target entity id, duration in ticks (all varints). */
     public static final Identifier GRAB_VISUAL = AstralBlight.id("grab_visual");
+
+    /** Server to client: rich 3D ability visual effects (all abilities except Grab). */
+    public static final Identifier ABILITY_VFX = AstralBlight.id("ability_vfx");
 
     /** Server to client: varint Cleaner points of the receiving player. */
     public static final Identifier CLEANER_STATE = AstralBlight.id("cleaner_state");

@@ -230,8 +230,8 @@
   "rank.astralblight.4": "Хранитель рассвета",
   "title.astralblight.rank_up": "Новый ранг",
   "message.astralblight.rank2": "Дезинфектор. Тебе доступны инъектор и огненные гранаты, а тело стало крепче.",
-  "message.astralblight.rank3": "Ликвидатор. Крюк-кошка твой. Рой запомнил твоё имя.",
-  "message.astralblight.rank4": "Хранитель рассвета. Снаряжение перезаряжается вдвое быстрее, импульс бьёт дальше. Осталось только ядро.",
+  "message.astralblight.rank3": "Ликвидатор. Крюк-кошка и плазменный луч твои. Рой запомнил твоё имя.",
+  "message.astralblight.rank4": "Хранитель рассвета. Открыт защитный купол, перезарядка вдвое быстрее, импульс бьёт дальше. Осталось только ядро.",
   "message.astralblight.locked": "Откроется на ранге: %s",
   "message.astralblight.scan": "Тварей роя рядом: %s",
   "message.astralblight.no_anchor": "Не за что зацепиться",
@@ -240,5 +240,12 @@
   "item.astralblight.ichor_bucket": "Ведро ихора",
   "block.astralblight.reinforced_chitin": "Укреплённый хитин",
   "block.astralblight.bio_grid": "Био-решётка",
-  "message.astralblight.pet_infected": "Зараза укоренилась в твоём питомце"
+  "message.astralblight.pet_infected": "Зараза укоренилась в твоём питомце",
+  "key.astralblight.spikes": "Способность пути 6",
+  "key.astralblight.siphon": "Способность пути 7",
+  "hud.astralblight.spikes": "Всплеск шипов",
+  "hud.astralblight.siphon": "Поглощение",
+  "hud.astralblight.beam": "Плазменный луч",
+  "hud.astralblight.shield": "Защитный купол",
+  "message.astralblight.no_siphon_target": "Рядом нет целей для поглощения"
 }

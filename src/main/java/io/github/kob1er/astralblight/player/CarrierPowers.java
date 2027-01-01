@@ -4,16 +4,17 @@ import io.github.kob1er.astralblight.entity.BlightCreature;
 import io.github.kob1er.astralblight.entity.SporeScoutEntity;
 import io.github.kob1er.astralblight.infection.InfectionManager;
 import io.github.kob1er.astralblight.infection.InfectionState;
+import io.github.kob1er.astralblight.network.AbilityVfx;
 import io.github.kob1er.astralblight.network.ModPackets;
 import io.github.kob1er.astralblight.registry.ModBlockTags;
 import io.github.kob1er.astralblight.registry.ModEffects;
 import io.github.kob1er.astralblight.registry.ModEntities;
 import io.github.kob1er.astralblight.registry.ModItems;
 import io.github.kob1er.astralblight.registry.ModSounds;
-import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
+import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.enchantment.Enchantments;
@@ -26,6 +27,7 @@ import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.passive.TameableEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.PacketByteBuf;
+import net.minecraft.particle.DustParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -34,8 +36,11 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Formatting;
+import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+import org.joml.Vector3f;
 
 import java.util.HashMap;
 import java.util.HashSet;
@@ -50,6 +55,8 @@ import java.util.UUID;
 public final class CarrierPowers {
     private static final int SHOCKWAVE_COOLDOWN = 160;
     private static final int SUMMON_COOLDOWN = 900;
+    private static final DustParticleEffect SHOCK_DUST = new DustParticleEffect(new Vector3f(0.75F, 0.1F, 0.85F), 2.0F);
+    private static final DustParticleEffect CRIMSON_DUST = new DustParticleEffect(new Vector3f(0.85F, 0.08F, 0.32F), 1.6F);
 
     private static final Map<UUID, Integer> TIERS = new HashMap<>();
     private static final Set<UUID> HINTED = new HashSet<>();
@@ -222,6 +229,7 @@ public final class CarrierPowers {
             return;
         }
         ServerWorld world = player.getServerWorld();
+        player.swingHand(Hand.MAIN_HAND, true);
         for (LivingEntity victim : world.getEntitiesByClass(LivingEntity.class,
                 player.getBoundingBox().expand(9.0),
                 entity -> entity != player && entity.isAlive() && !(entity instanceof BlightCreature)
@@ -229,17 +237,19 @@ public final class CarrierPowers {
                         && !(entity instanceof ServerPlayerEntity other && PlayerInfection.isCarrier(other)))) {
             victim.damage(world.getDamageSources().playerAttack(player), 14.0F);
             victim.takeKnockback(2.4, player.getX() - victim.getX(), player.getZ() - victim.getZ());
+            victim.addVelocity(0.0, 0.35, 0.0);
             victim.velocityModified = true;
         }
-        for (int i = 0; i < 48; i++) {
-            double angle = i * Math.PI / 24.0;
-            world.spawnParticles(ParticleTypes.REVERSE_PORTAL,
-                    player.getX() + Math.cos(angle) * 7.0, player.getY() + 0.5,
-                    player.getZ() + Math.sin(angle) * 7.0, 6, 0.3, 0.3, 0.3, 0.05);
+        Vec3d origin = player.getPos();
+        AbilityVfx.send(player, AbilityVfx.SHOCKWAVE, 24, player.getId(), origin, Vec3d.ZERO, 9.0F);
+        for (int i = 0; i < 36; i++) {
+            double angle = i * Math.PI / 18.0;
+            world.spawnParticles(i % 2 == 0 ? SHOCK_DUST : CRIMSON_DUST,
+                    origin.x + Math.cos(angle) * 4.5, origin.y + 0.35,
+                    origin.z + Math.sin(angle) * 4.5, 3, 0.3, 0.25, 0.3, 0.04);
         }
-        world.spawnParticles(ParticleTypes.SONIC_BOOM, player.getX(), player.getBodyY(0.5), player.getZ(),
-                1, 0.0, 0.0, 0.0, 0.0);
-        world.playSound(null, player.getBlockPos(), ModSounds.SHOCKWAVE, SoundCategory.PLAYERS, 2.0F, 1.0F);
+        world.spawnParticles(ParticleTypes.SOUL, origin.x, origin.y + 0.8, origin.z, 18, 1.5, 0.5, 1.5, 0.05);
+        world.playSound(null, player.getBlockPos(), ModSounds.SHOCKWAVE, SoundCategory.PLAYERS, 2.0F, 0.95F);
         player.addExhaustion(4.0F);
     }
 
@@ -248,14 +258,21 @@ public final class CarrierPowers {
             return;
         }
         ServerWorld world = player.getServerWorld();
+        player.swingHand(Hand.MAIN_HAND, true);
+        Vec3d center = player.getPos();
+        AbilityVfx.send(player, AbilityVfx.SUMMON, 34, player.getId(), center, Vec3d.ZERO, 3.2F);
         for (int i = 0; i < 4; i++) {
-            SporeScoutEntity scout = ModEntities.SPORE_SCOUT.spawn(world,
-                    player.getBlockPos(), SpawnReason.MOB_SUMMONED);
+            double angle = i * Math.PI * 0.5 + Math.PI * 0.25;
+            BlockPos spawnPos = BlockPos.ofFloored(
+                    center.x + Math.cos(angle) * 2.4, center.y, center.z + Math.sin(angle) * 2.4);
+            SporeScoutEntity scout = ModEntities.SPORE_SCOUT.spawn(world, spawnPos, SpawnReason.MOB_SUMMONED);
             if (scout != null) {
                 scout.serve(player, 1200);
+                world.spawnParticles(CRIMSON_DUST, scout.getX(), scout.getY() + 0.5, scout.getZ(),
+                        16, 0.3, 0.4, 0.3, 0.04);
             }
         }
-        world.playSound(null, player.getBlockPos(), ModSounds.SUMMON, SoundCategory.PLAYERS, 1.5F, 1.0F);
+        world.playSound(null, player.getBlockPos(), ModSounds.SUMMON, SoundCategory.PLAYERS, 1.6F, 0.9F);
         player.addExhaustion(6.0F);
     }
 }

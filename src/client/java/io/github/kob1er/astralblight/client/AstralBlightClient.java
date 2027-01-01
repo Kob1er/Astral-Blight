@@ -30,6 +30,7 @@ public class AstralBlightClient implements ClientModInitializer {
     public void onInitializeClient() {
         CarrierKeys.register();
         TendrilRenderer.register();
+        AbilityVfxRenderer.register();
         InfectedRenderers.register();
         for (Block cutout : new Block[]{BlightVariants.GLASS, BlightVariants.PANE,
                 BlightVariants.DOOR, BlightVariants.TRAPDOOR}) {
