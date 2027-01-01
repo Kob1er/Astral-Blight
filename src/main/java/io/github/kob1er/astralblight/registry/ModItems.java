@@ -5,6 +5,7 @@ import io.github.kob1er.astralblight.item.BlightFoodItem;
 import io.github.kob1er.astralblight.item.CleansingSerumItem;
 import io.github.kob1er.astralblight.item.IchorConcentrateItem;
 import io.github.kob1er.astralblight.item.SamplerItem;
+import io.github.kob1er.astralblight.item.SwarmCommandItem;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.mob.MobEntity;
 import io.github.kob1er.astralblight.item.PlasmaThrowerItem;
@@ -39,6 +40,9 @@ public final class ModItems {
     public static final Item REAPER_EGG = egg("reaper", ModEntities.REAPER, 0x20111C, 0xD8CBB0);
     public static final Item SPITTER_EGG = egg("spitter", ModEntities.SPITTER, 0x2A1230, 0x9CD12E);
     public static final Item STRIDER_EGG = egg("strider", ModEntities.STRIDER, 0x0C0712, 0x7A2BE0);
+    public static final Item LEVIATHAN_EGG = egg("leviathan", ModEntities.ASTRAL_LEVIATHAN, 0x160822, 0xFF2878);
+    public static final Item SWARM_COMMAND = Registry.register(Registries.ITEM, AstralBlight.id("swarm_command"),
+            new SwarmCommandItem(new Item.Settings().maxCount(1)));
     /** Only used to draw the spitter's projectile. */
     public static final Item ACID_BLOB = Registry.register(Registries.ITEM, AstralBlight.id("acid_blob"),
             new Item(new Item.Settings()));

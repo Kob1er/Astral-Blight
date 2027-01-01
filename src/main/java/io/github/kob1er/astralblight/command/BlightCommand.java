@@ -8,7 +8,11 @@ import io.github.kob1er.astralblight.infection.InfectionState;
 import io.github.kob1er.astralblight.infection.MeteorManager;
 import io.github.kob1er.astralblight.infection.MeteorShower;
 import io.github.kob1er.astralblight.player.CoreHint;
+import io.github.kob1er.astralblight.block.MotherCoreBlock;
+import io.github.kob1er.astralblight.player.CleanerAbilities;
 import io.github.kob1er.astralblight.player.PlayerInfection;
+import io.github.kob1er.astralblight.registry.ModItems;
+import net.minecraft.item.ItemStack;
 import io.github.kob1er.astralblight.registry.ModEntities;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.command.argument.EntityArgumentType;
@@ -89,6 +93,28 @@ public final class BlightCommand {
                                 }))
                         .then(CommandManager.literal("mobs")
                                 .executes(context -> mobs(context.getSource())))
+                        .then(CommandManager.literal("boss")
+                                .executes(context -> {
+                                    MotherCoreBlock.summonLeviathan(context.getSource().getWorld(),
+                                            BlockPos.ofFloored(context.getSource().getPosition()).up(4));
+                                    return 1;
+                                }))
+                        .then(CommandManager.literal("alpha")
+                                .executes(context -> {
+                                    ServerPlayerEntity p = context.getSource().getPlayerOrThrow();
+                                    PlayerInfection.makeAlpha(p);
+                                    p.getInventory().offerOrDrop(new ItemStack(ModItems.SWARM_COMMAND));
+                                    return 1;
+                                }))
+                        .then(CommandManager.literal("rank")
+                                .then(CommandManager.argument("level", IntegerArgumentType.integer(1, 4))
+                                        .executes(context -> {
+                                            ServerPlayerEntity p = context.getSource().getPlayerOrThrow();
+                                            int lvl = IntegerArgumentType.getInteger(context, "level");
+                                            PlayerInfection.makeCleaner(p);
+                                            PlayerInfection.setPoints(p, CleanerAbilities.RANKS[lvl - 1]);
+                                            return 1;
+                                        })))
                         .then(CommandManager.literal("status")
                                 .executes(context -> status(context.getSource())))));
     }

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "astralblight:block/orbital_beacon"
+    },
+    "lit=true": {
+      "model": "astralblight:block/orbital_beacon_on"
+    }
+  }
+}

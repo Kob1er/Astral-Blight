@@ -18,7 +18,7 @@ public abstract class AbstractClientPlayerMixin {
 
     @Inject(method = "getSkinTexture", at = @At("HEAD"), cancellable = true)
     private void astralblight$carrierSkin(CallbackInfoReturnable<Identifier> cir) {
-        if (ClientCarriers.contains(((Entity) (Object) this).getUuid())) {
+        if (ClientCarriers.showsCarrierForm(((Entity) (Object) this).getUuid())) {
             cir.setReturnValue(ASTRALBLIGHT$BODY);
         }
     }

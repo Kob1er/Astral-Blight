@@ -1,0 +1,23 @@
+{
+  "parent": "astralblight:story/ascension",
+  "display": {
+    "icon": {
+      "item": "astralblight:swarm_command"
+    },
+    "title": {
+      "translate": "advancements.astralblight.alpha.title"
+    },
+    "description": {
+      "translate": "advancements.astralblight.alpha.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "code": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

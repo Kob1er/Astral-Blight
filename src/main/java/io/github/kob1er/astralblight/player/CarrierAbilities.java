@@ -1,7 +1,7 @@
 package io.github.kob1er.astralblight.player;
 
 import io.github.kob1er.astralblight.entity.AcidBlobEntity;
-import io.github.kob1er.astralblight.entity.BlightCreature;
+import io.github.kob1er.astralblight.entity.SporeScoutEntity;
 import io.github.kob1er.astralblight.network.AbilityVfx;
 import io.github.kob1er.astralblight.network.ModPackets;
 import io.github.kob1er.astralblight.registry.ModEffects;
@@ -170,9 +170,10 @@ public final class CarrierAbilities {
             }
             boolean grown = modifier(player, EntityAttributes.GENERIC_MAX_HEALTH, HEALTH_ID, 20.0, carrier);
             modifier(player, EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, KNOCKBACK_ID, 0.6, carrier);
-            // As good as netherite: armor 20, toughness 12.
-            modifier(player, EntityAttributes.GENERIC_ARMOR, ARMOR_ID, 20.0, carrier);
-            modifier(player, EntityAttributes.GENERIC_ARMOR_TOUGHNESS, TOUGHNESS_ID, 12.0, carrier);
+            // As good as netherite while in monstrous form; when disguised as human, Alpha wears real armor.
+            boolean naturalArmor = carrier && !PlayerInfection.isDisguised(player);
+            modifier(player, EntityAttributes.GENERIC_ARMOR, ARMOR_ID, 20.0, naturalArmor);
+            modifier(player, EntityAttributes.GENERIC_ARMOR_TOUGHNESS, TOUGHNESS_ID, 12.0, naturalArmor);
             if (grown && carrier) {
                 player.heal(20.0F);
             } else if (player.getHealth() > player.getMaxHealth()) {
@@ -206,7 +207,8 @@ public final class CarrierAbilities {
     }
 
     private static boolean isEnemy(ServerPlayerEntity carrier, LivingEntity entity) {
-        return entity != carrier && entity.isAlive() && !(entity instanceof BlightCreature)
+        return entity != carrier && entity.isAlive()
+                && !(entity instanceof SporeScoutEntity scout && scout.isAllied())
                 && !(entity instanceof TameableEntity pet && pet.isTamed())
                 && !(entity instanceof ServerPlayerEntity other && PlayerInfection.isCarrier(other));
     }
@@ -396,7 +398,7 @@ public final class CarrierAbilities {
             double sz = origin.z + flat.z * dist;
             int sy = findSurfaceY(world, (int) Math.floor(sx), (int) Math.floor(origin.y), (int) Math.floor(sz));
             heights[i] = sy;
-            Box box = new Box(sx - 1.35, sy - 0.5, sz - 1.35, sx + 1.35, sy + 3.4, sz + 1.35);
+            Box box = new Box(sx - 1.8, sy - 1.5, sz - 1.8, sx + 1.8, sy + 4.2, sz + 1.8);
             for (LivingEntity victim : world.getEntitiesByClass(LivingEntity.class, box,
                     entity -> isEnemy(player, entity) && !hit.contains(entity))) {
                 hit.add(victim);

@@ -1,0 +1,23 @@
+{
+  "parent": "astralblight:story/flame",
+  "display": {
+    "icon": {
+      "item": "astralblight:orbital_beacon"
+    },
+    "title": {
+      "translate": "advancements.astralblight.dawn.title"
+    },
+    "description": {
+      "translate": "advancements.astralblight.dawn.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "code": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

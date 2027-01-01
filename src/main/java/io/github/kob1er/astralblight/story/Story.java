@@ -43,6 +43,9 @@ public final class Story {
                 reach(player, "call");
                 reach(player, "ascension");
                 reach(player, "swarm");
+                if (PlayerInfection.isAlpha(player)) {
+                    reach(player, "alpha");
+                }
                 continue;
             }
             if (PlayerInfection.isCleaner(player)) {
@@ -69,6 +72,9 @@ public final class Story {
             }
             if (has(player, ModItems.PLASMA_THROWER)) {
                 reach(player, "flame");
+            }
+            if ("cleaner".equals(state.finale()) && PlayerInfection.isCleaner(player)) {
+                reach(player, "dawn");
             }
         }
     }

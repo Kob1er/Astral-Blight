@@ -9,6 +9,7 @@ import io.github.kob1er.astralblight.infection.HiveManager;
 import io.github.kob1er.astralblight.infection.MeteorShower;
 import io.github.kob1er.astralblight.infection.InfectionManager;
 import io.github.kob1er.astralblight.infection.MeteorManager;
+import io.github.kob1er.astralblight.infection.OrbitalSiegeManager;
 import io.github.kob1er.astralblight.player.CarrierAbilities;
 import io.github.kob1er.astralblight.player.CarrierPowers;
 import io.github.kob1er.astralblight.player.CleanerAbilities;
@@ -60,6 +61,7 @@ public class AstralBlight implements ModInitializer {
         ModItemGroups.register();
         InfectionManager.register();
         MeteorManager.register();
+        OrbitalSiegeManager.register();
         BlightCommand.register();
         LOGGER.info("Astral Blight initialized");
     }

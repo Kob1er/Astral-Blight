@@ -13,18 +13,18 @@ public final class ModPackets {
     /** Server to client: float blight intensity (0..1) around the receiving player. */
     public static final Identifier ATMOSPHERE = AstralBlight.id("atmosphere");
 
-    /** Client to server, no data: the path abilities (7 slots shared by Carrier & Cleaner). */
+    /** Client to server, no data: the 7 path abilities + Alpha mimicry toggle. */
     public static final Identifier SHOCKWAVE = AstralBlight.id("shockwave");
     public static final Identifier SUMMON = AstralBlight.id("summon");
-
-    /** Server to client: count and UUIDs of all Carriers, then the same for Cleaners. */
-    public static final Identifier CARRIERS = AstralBlight.id("carriers");
-
     public static final Identifier GRAB = AstralBlight.id("grab");
     public static final Identifier ACID = AstralBlight.id("acid");
     public static final Identifier DASH = AstralBlight.id("dash");
     public static final Identifier SPIKES = AstralBlight.id("spikes");
     public static final Identifier SIPHON = AstralBlight.id("siphon");
+    public static final Identifier MIMICRY = AstralBlight.id("mimicry");
+
+    /** Server to client: carriers, cleaners, alphas, disguised sets + per-player infection %. */
+    public static final Identifier CARRIERS = AstralBlight.id("carriers");
 
     /** Server to client: varint ability index, varint cooldown in ticks. */
     public static final Identifier COOLDOWN = AstralBlight.id("cooldown");

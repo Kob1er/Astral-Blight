@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "astralblight:block/orbital_beacon_top",
+    "side": "astralblight:block/orbital_beacon_on",
+    "bottom": "astralblight:block/orbital_beacon_bottom"
+  }
+}

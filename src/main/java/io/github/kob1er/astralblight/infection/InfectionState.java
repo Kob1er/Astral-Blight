@@ -47,6 +47,9 @@ public class InfectionState extends PersistentState {
     boolean hive;
     boolean motherBuilt;
     boolean showerDone;
+    /** Empty until the first player finishes a path: "cleaner" or "carrier". */
+    String finale = "";
+    String finaleWinner = "";
     int shower;
     /** Ticks left of a fast spread after sleeping. */
     int surge;
@@ -100,6 +103,24 @@ public class InfectionState extends PersistentState {
         return hive;
     }
 
+    public String finale() {
+        return finale;
+    }
+
+    public String finaleWinner() {
+        return finaleWinner;
+    }
+
+    public boolean recordFinale(String path, String winner) {
+        if (!finale.isEmpty()) {
+            return false;
+        }
+        finale = path;
+        finaleWinner = winner;
+        markDirty();
+        return true;
+    }
+
     public int front() {
         return (int) front;
     }
@@ -132,6 +153,8 @@ public class InfectionState extends PersistentState {
         nbt.putBoolean("ichor1", true);
         nbt.putBoolean("motherBuilt", motherBuilt);
         nbt.putBoolean("showerDone", showerDone);
+        nbt.putString("finale", finale);
+        nbt.putString("finaleWinner", finaleWinner);
         nbt.putInt("shower", shower);
         nbt.putInt("surge", surge);
         nbt.putDouble("front", front);
@@ -213,6 +236,8 @@ public class InfectionState extends PersistentState {
         state.hive = nbt.getBoolean("hive");
         state.motherBuilt = nbt.getBoolean("motherBuilt");
         state.showerDone = nbt.getBoolean("showerDone");
+        state.finale = nbt.getString("finale");
+        state.finaleWinner = nbt.getString("finaleWinner");
         state.shower = nbt.getInt("shower");
         state.surge = nbt.getInt("surge");
         state.front = nbt.getDouble("front");

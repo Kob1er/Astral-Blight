@@ -21,7 +21,9 @@ import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.entity.FlyingItemEntityRenderer;
 import net.minecraft.client.render.entity.PlayerEntityRenderer;
 
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -30,6 +32,7 @@ public class AstralBlightClient implements ClientModInitializer {
     public void onInitializeClient() {
         CarrierKeys.register();
         TendrilRenderer.register();
+        TendrilLocomotion.register();
         AbilityVfxRenderer.register();
         InfectedRenderers.register();
         for (Block cutout : new Block[]{BlightVariants.GLASS, BlightVariants.PANE,
@@ -47,10 +50,26 @@ public class AstralBlightClient implements ClientModInitializer {
             for (int i = 0; i < sworn; i++) {
                 cleaners.add(buf.readUuid());
             }
-            client.execute(() -> ClientCarriers.set(carriers, cleaners));
+            Set<UUID> alphas = new HashSet<>();
+            int alphaCount = buf.readVarInt();
+            for (int i = 0; i < alphaCount; i++) {
+                alphas.add(buf.readUuid());
+            }
+            Set<UUID> disguised = new HashSet<>();
+            int disgCount = buf.readVarInt();
+            for (int i = 0; i < disgCount; i++) {
+                disguised.add(buf.readUuid());
+            }
+            Map<UUID, Integer> infections = new HashMap<>();
+            int infCount = buf.readVarInt();
+            for (int i = 0; i < infCount; i++) {
+                infections.put(buf.readUuid(), buf.readVarInt());
+            }
+            client.execute(() -> ClientCarriers.set(carriers, cleaners, alphas, disguised, infections));
         });
         LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
             if (renderer instanceof PlayerEntityRenderer playerRenderer) {
+                helper.register(new InfectionStageRenderer(playerRenderer));
                 helper.register(new CarrierFeatureRenderer(playerRenderer));
                 helper.register(new CleanerFeatureRenderer(playerRenderer));
             }
@@ -69,7 +88,7 @@ public class AstralBlightClient implements ClientModInitializer {
         });
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
             InfectionHud.set(0);
-            ClientCarriers.set(Set.of(), Set.of());
+            ClientCarriers.clear();
             ClientAtmosphere.reset();
         });
         ClientTickEvents.END_CLIENT_TICK.register(client -> ClientAtmosphere.tick());
@@ -94,6 +113,8 @@ public class AstralBlightClient implements ClientModInitializer {
                 context -> new BlightMobRenderer<>(context, "strider", 0.5F));
         EntityRendererRegistry.register(ModEntities.GRAZER,
                 context -> new BlightMobRenderer<>(context, "grazer", 0.5F));
+        EntityRendererRegistry.register(ModEntities.ASTRAL_LEVIATHAN,
+                context -> new BlightMobRenderer<>(context, "leviathan", 2.0F));
         BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.FRUIT_SAC, RenderLayer.getCutout());
         EntityRendererRegistry.register(ModEntities.ACID_BLOB, FlyingItemEntityRenderer::new);
         HudRenderCallback.EVENT.register(HorrorOverlay::render);

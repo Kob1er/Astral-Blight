@@ -2,6 +2,7 @@ package io.github.kob1er.astralblight.registry;
 
 import io.github.kob1er.astralblight.AstralBlight;
 import io.github.kob1er.astralblight.entity.AcidBlobEntity;
+import io.github.kob1er.astralblight.entity.AstralLeviathanEntity;
 import io.github.kob1er.astralblight.entity.GrazerEntity;
 import io.github.kob1er.astralblight.entity.InfectedCowEntity;
 import io.github.kob1er.astralblight.entity.InfectedPigEntity;
@@ -35,6 +36,13 @@ public final class ModEntities {
     public static final EntityType<ReaperEntity> REAPER = monster("reaper", ReaperEntity::new, 1.2F, 2.3F);
     public static final EntityType<SpitterEntity> SPITTER = monster("spitter", SpitterEntity::new, 1.1F, 1.2F);
     public static final EntityType<StriderEntity> STRIDER = monster("strider", StriderEntity::new, 0.9F, 1.6F);
+    public static final EntityType<AstralLeviathanEntity> ASTRAL_LEVIATHAN = Registry.register(
+            Registries.ENTITY_TYPE, AstralBlight.id("leviathan"),
+            FabricEntityTypeBuilder.<AstralLeviathanEntity>create(SpawnGroup.MONSTER, AstralLeviathanEntity::new)
+                    .dimensions(EntityDimensions.fixed(3.2F, 3.4F))
+                    .trackRangeChunks(12)
+                    .fireImmune()
+                    .build());
     public static final EntityType<GrazerEntity> GRAZER = Registry.register(Registries.ENTITY_TYPE,
             AstralBlight.id("grazer"),
             FabricEntityTypeBuilder.<GrazerEntity>create(SpawnGroup.CREATURE, GrazerEntity::new)
@@ -88,6 +96,7 @@ public final class ModEntities {
         FabricDefaultAttributeRegistry.register(REAPER, ReaperEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(SPITTER, SpitterEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(STRIDER, StriderEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(ASTRAL_LEVIATHAN, AstralLeviathanEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(GRAZER, GrazerEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(INFECTED_COW, CowEntity.createCowAttributes()
                 .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 4.0));

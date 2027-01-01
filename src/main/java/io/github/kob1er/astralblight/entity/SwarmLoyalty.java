@@ -17,9 +17,10 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 
 /**
- * How the world treats a Carrier: the swarm sees one of its own,
- * villagers and peaceful creatures run, pre-ascension pets stay tamed but are uneasy,
- * iron golems attack.
+ * How the world treats a Carrier / Alpha:
+ * - Swarm mobs always recognize a Carrier/Alpha (even when disguised).
+ * - When disguised (Alpha Human Mimicry), villagers & peaceful mobs are not afraid and golems do not attack,
+ *   but ordinary cats and dogs STILL sense the evil and flee/keep distance!
  */
 public final class SwarmLoyalty {
     private SwarmLoyalty() {
@@ -29,7 +30,7 @@ public final class SwarmLoyalty {
         ServerTickEvents.END_WORLD_TICK.register(SwarmLoyalty::tick);
     }
 
-    /** False for Carriers, whom the swarm never attacks. */
+    /** False for Carriers and Alphas (even when mimicking a human), whom the swarm never attacks. */
     public static boolean isPrey(LivingEntity target) {
         return !(target instanceof ServerPlayerEntity player && PlayerInfection.isCarrier(player));
     }
@@ -43,24 +44,29 @@ public final class SwarmLoyalty {
                 continue;
             }
             boolean carrier = PlayerInfection.isCarrier(player);
+            boolean disguised = PlayerInfection.isDisguised(player);
             if (carrier) {
-                frighten(world, player);
+                frighten(world, player, disguised);
             }
-            if (!player.getAbilities().creativeMode && (carrier || PlayerInfection.get(player) >= 50)) {
+            if (!disguised && !player.getAbilities().creativeMode
+                    && (carrier || PlayerInfection.get(player) >= 50)) {
                 anger(world, player);
             }
         }
     }
 
-    private static void frighten(ServerWorld world, ServerPlayerEntity carrier) {
+    private static void frighten(ServerWorld world, ServerPlayerEntity carrier, boolean disguised) {
         Box area = carrier.getBoundingBox().expand(10.0);
         for (PathAwareEntity creature : world.getEntitiesByClass(PathAwareEntity.class, area,
                 mob -> mob instanceof PassiveEntity && !(mob instanceof InfectedAnimal)
                         || mob instanceof GrazerEntity)) {
+            boolean catOrDog = creature instanceof WolfEntity || creature instanceof CatEntity;
+            // Disguised Alpha fools villagers & farm animals, but cats and dogs STILL sense evil!
+            if (disguised && !catOrDog) {
+                continue;
+            }
             if (creature instanceof TameableEntity pet && pet.isTamed()) {
-                // Ordinary cats and dogs tamed before ascension remain loyal, but shy away nervously.
-                if ((pet instanceof WolfEntity || pet instanceof CatEntity) && !pet.isSitting()
-                        && pet.squaredDistanceTo(carrier) < 49.0) {
+                if (catOrDog && !pet.isSitting() && pet.squaredDistanceTo(carrier) < 49.0) {
                     Vec3d stepBack = FuzzyTargeting.findFrom(pet, 7, 4, carrier.getPos());
                     if (stepBack != null) {
                         pet.getNavigation().startMovingTo(stepBack.x, stepBack.y, stepBack.z, 0.95);
@@ -74,8 +80,7 @@ public final class SwarmLoyalty {
             }
             Vec3d away = FuzzyTargeting.findFrom(creature, 16, 7, carrier.getPos());
             if (away != null) {
-                // Grazers only trot, so that a Carrier can still hunt them.
-                double speed = creature instanceof GrazerEntity ? 1.1 : 0.8;
+                double speed = creature instanceof GrazerEntity ? 1.1 : 0.85;
                 creature.getNavigation().startMovingTo(away.x, away.y, away.z, speed);
             }
         }

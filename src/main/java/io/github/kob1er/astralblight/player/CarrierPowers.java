@@ -1,6 +1,6 @@
 package io.github.kob1er.astralblight.player;
 
-import io.github.kob1er.astralblight.entity.BlightCreature;
+
 import io.github.kob1er.astralblight.entity.SporeScoutEntity;
 import io.github.kob1er.astralblight.infection.InfectionManager;
 import io.github.kob1er.astralblight.infection.InfectionState;
@@ -82,6 +82,8 @@ public final class CarrierPowers {
                         shockwave(player);
                     }
                 }));
+        ServerPlayNetworking.registerGlobalReceiver(ModPackets.MIMICRY,
+                (server, player, handler, buf, responseSender) -> server.execute(() -> toggleMimicry(player)));
         ServerPlayNetworking.registerGlobalReceiver(ModPackets.SUMMON,
                 (server, player, handler, buf, responseSender) -> server.execute(() -> {
                     if (PlayerInfection.isCleaner(player)) {
@@ -138,7 +140,9 @@ public final class CarrierPowers {
             if (carrier) {
                 player.removeStatusEffect(ModEffects.INFECTION);
                 player.removeStatusEffect(StatusEffects.POISON);
-                shed(player);
+                if (!PlayerInfection.isDisguised(player)) {
+                    shed(player);
+                }
             }
         }
     }
@@ -232,7 +236,8 @@ public final class CarrierPowers {
         player.swingHand(Hand.MAIN_HAND, true);
         for (LivingEntity victim : world.getEntitiesByClass(LivingEntity.class,
                 player.getBoundingBox().expand(9.0),
-                entity -> entity != player && entity.isAlive() && !(entity instanceof BlightCreature)
+                entity -> entity != player && entity.isAlive()
+                        && !(entity instanceof SporeScoutEntity scout && scout.isAllied())
                         && !(entity instanceof TameableEntity pet && pet.isTamed())
                         && !(entity instanceof ServerPlayerEntity other && PlayerInfection.isCarrier(other)))) {
             victim.damage(world.getDamageSources().playerAttack(player), 14.0F);
@@ -251,6 +256,25 @@ public final class CarrierPowers {
         world.spawnParticles(ParticleTypes.SOUL, origin.x, origin.y + 0.8, origin.z, 18, 1.5, 0.5, 1.5, 0.05);
         world.playSound(null, player.getBlockPos(), ModSounds.SHOCKWAVE, SoundCategory.PLAYERS, 2.0F, 0.95F);
         player.addExhaustion(4.0F);
+    }
+
+    private static void toggleMimicry(ServerPlayerEntity player) {
+        if (player.isSpectator()) {
+            return;
+        }
+        if (!PlayerInfection.isAlpha(player)) {
+            player.sendMessage(Text.translatable("message.astralblight.not_alpha"), true);
+            return;
+        }
+        boolean disguised = PlayerInfection.toggleDisguise(player);
+        ServerWorld world = player.getServerWorld();
+        world.spawnParticles(ParticleTypes.REVERSE_PORTAL, player.getX(), player.getBodyY(0.5), player.getZ(),
+                45, 0.45, 0.85, 0.45, 0.08);
+        world.playSound(null, player.getBlockPos(), ModSounds.STRIDER_TELEPORT, SoundCategory.PLAYERS, 1.2F,
+                disguised ? 1.3F : 0.7F);
+        player.sendMessage(Text.translatable(disguised
+                ? "message.astralblight.mimicry_on"
+                : "message.astralblight.mimicry_off").formatted(Formatting.DARK_PURPLE), true);
     }
 
     private static void summon(ServerPlayerEntity player) {

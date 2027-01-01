@@ -7,6 +7,8 @@ import io.github.kob1er.astralblight.block.BioGridBlock;
 import io.github.kob1er.astralblight.block.BlightPlantBlock;
 import io.github.kob1er.astralblight.block.BlightSurfaceBlock;
 import io.github.kob1er.astralblight.block.IchorFluidBlock;
+import io.github.kob1er.astralblight.block.MotherCoreBlock;
+import io.github.kob1er.astralblight.block.OrbitalBeaconBlock;
 import io.github.kob1er.astralblight.block.PylonBlock;
 import io.github.kob1er.astralblight.block.SpireCoreBlock;
 import io.github.kob1er.astralblight.block.SporeGrowthBlock;
@@ -94,7 +96,7 @@ public final class ModBlocks {
                     .luminance(state -> 7)));
 
     public static final Block MOTHER_CORE = registerBlock("mother_core",
-            new Block(AbstractBlock.Settings.create()
+            new MotherCoreBlock(AbstractBlock.Settings.create()
                     .strength(-1.0F, 3600000.0F)
                     .dropsNothing()
                     .sounds(BlockSoundGroup.SCULK)
@@ -120,6 +122,10 @@ public final class ModBlocks {
                     .strength(6.0F, 1200.0F)
                     .requiresTool()
                     .sounds(BlockSoundGroup.NETHERITE)));
+    public static final Block ORBITAL_BEACON = registerBlock("orbital_beacon",
+            new OrbitalBeaconBlock(AbstractBlock.Settings.copy(Blocks.IRON_BLOCK)
+                    .strength(8.0F, 1200.0F)
+                    .luminance(state -> state.get(OrbitalBeaconBlock.LIT) ? 15 : 6)));
     public static final Block BIO_GRID = registerBlock("bio_grid",
             new BioGridBlock(AbstractBlock.Settings.create()
                     .strength(4.5F, 120.0F)

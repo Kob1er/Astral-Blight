@@ -1,6 +1,7 @@
 package io.github.kob1er.astralblight.player;
 
 import io.github.kob1er.astralblight.entity.BlightCreature;
+import io.github.kob1er.astralblight.entity.InfectedAnimal;
 import io.github.kob1er.astralblight.infection.InfectionManager;
 import io.github.kob1er.astralblight.network.AbilityVfx;
 import io.github.kob1er.astralblight.network.ModPackets;
@@ -14,7 +15,9 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.mob.HostileEntity;
+import net.minecraft.entity.passive.TameableEntity;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.particle.DustParticleEffect;
 import net.minecraft.particle.ParticleTypes;
@@ -65,8 +68,8 @@ public final class CleanerAbilities {
             SHIELDS.clear();
         });
         ServerEntityCombatEvents.AFTER_KILLED_OTHER_ENTITY.register((world, attacker, killed) -> {
-            if (attacker instanceof ServerPlayerEntity player && killed instanceof HostileEntity
-                    && killed instanceof BlightCreature) {
+            if (attacker instanceof ServerPlayerEntity player
+                    && (killed instanceof BlightCreature || killed instanceof InfectedAnimal)) {
                 addPoints(player, 10);
             }
         });
@@ -142,8 +145,8 @@ public final class CleanerAbilities {
             return;
         }
         ServerWorld world = player.getServerWorld();
-        for (HostileEntity mob : world.getEntitiesByClass(HostileEntity.class,
-                player.getBoundingBox().expand(4.5), m -> m instanceof BlightCreature && m.isAlive())) {
+        for (LivingEntity mob : world.getEntitiesByClass(LivingEntity.class,
+                player.getBoundingBox().expand(4.5), m -> isCleanerTarget(player, m))) {
             Vec3d push = mob.getPos().subtract(player.getPos());
             if (push.lengthSquared() < 1e-4) {
                 push = new Vec3d(1.0, 0.2, 0.0);
@@ -211,12 +214,20 @@ public final class CleanerAbilities {
         return cleansed;
     }
 
+    private static boolean isCleanerTarget(ServerPlayerEntity player, LivingEntity entity) {
+        if (entity == player || !entity.isAlive() || entity instanceof TameableEntity pet && pet.isTamed()) {
+            return false;
+        }
+        return entity instanceof BlightCreature || entity instanceof InfectedAnimal || entity instanceof HostileEntity;
+    }
+
     private static void burnSwarm(ServerPlayerEntity player, Box area, float damage) {
         ServerWorld world = player.getServerWorld();
-        for (HostileEntity mob : world.getEntitiesByClass(HostileEntity.class, area,
-                mob -> mob instanceof BlightCreature && mob.isAlive())) {
+        for (LivingEntity mob : world.getEntitiesByClass(LivingEntity.class, area,
+                m -> isCleanerTarget(player, m))) {
             mob.setOnFireFor(5);
-            mob.damage(world.getDamageSources().playerAttack(player), damage);
+            float dealt = (mob instanceof BlightCreature || mob instanceof InfectedAnimal) ? damage : damage * 0.7F;
+            mob.damage(world.getDamageSources().playerAttack(player), dealt);
         }
     }
 
@@ -236,8 +247,8 @@ public final class CleanerAbilities {
     private static boolean scan(ServerPlayerEntity player) {
         ServerWorld world = player.getServerWorld();
         player.swingHand(Hand.MAIN_HAND, true);
-        var swarm = world.getEntitiesByClass(HostileEntity.class, player.getBoundingBox().expand(48.0),
-                mob -> mob instanceof BlightCreature);
+        var swarm = world.getEntitiesByClass(LivingEntity.class, player.getBoundingBox().expand(48.0),
+                mob -> mob instanceof BlightCreature || mob instanceof InfectedAnimal);
         swarm.forEach(mob -> mob.addStatusEffect(new StatusEffectInstance(StatusEffects.GLOWING, 200, 0)));
         AbilityVfx.send(player, AbilityVfx.SCAN, 30, player.getId(), player.getPos().add(0.0, 1.0, 0.0),
                 Vec3d.ZERO, 34.0F);
@@ -303,7 +314,7 @@ public final class CleanerAbilities {
         Vec3d end = hit.getType() == HitResult.Type.MISS ? start.add(aim.multiply(24.0)) : hit.getPos();
         double dist = start.distanceTo(end);
         int cleansed = 0;
-        List<HostileEntity> damaged = new ArrayList<>();
+        List<LivingEntity> damaged = new ArrayList<>();
         int steps = Math.max(4, (int) Math.ceil(dist * 1.5));
         for (int i = 1; i <= steps; i++) {
             Vec3d p = start.lerp(end, i / (double) steps);
@@ -313,11 +324,12 @@ public final class CleanerAbilities {
                     cleansed++;
                 }
             }
-            for (HostileEntity mob : world.getEntitiesByClass(HostileEntity.class,
-                    new Box(p, p).expand(1.3), m -> m instanceof BlightCreature && m.isAlive() && !damaged.contains(m))) {
+            for (LivingEntity mob : world.getEntitiesByClass(LivingEntity.class,
+                    new Box(p, p).expand(1.5), m -> isCleanerTarget(player, m) && !damaged.contains(m))) {
                 damaged.add(mob);
                 mob.setOnFireFor(6);
-                mob.damage(world.getDamageSources().playerAttack(player), 12.0F);
+                float dealt = (mob instanceof BlightCreature || mob instanceof InfectedAnimal) ? 14.0F : 9.0F;
+                mob.damage(world.getDamageSources().playerAttack(player), dealt);
             }
         }
         addPoints(player, cleansed);

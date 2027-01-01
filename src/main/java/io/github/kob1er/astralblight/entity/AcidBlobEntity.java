@@ -53,9 +53,23 @@ public class AcidBlobEntity extends ThrownItemEntity {
 
     @Override
     protected boolean canHit(Entity entity) {
-        if (entity instanceof BlightCreature
-                || entity instanceof LivingEntity living && !SwarmLoyalty.isPrey(living)) {
-            return false;
+        if (getOwner() instanceof BlightCreature) {
+            if (entity instanceof BlightCreature
+                    || entity instanceof LivingEntity living && !SwarmLoyalty.isPrey(living)) {
+                return false;
+            }
+        } else {
+            // Player-fired acid hits mod mobs too, sparing only summoned scouts, tamed pets and allied Carriers.
+            if (entity instanceof SporeScoutEntity scout && scout.isAllied()) {
+                return false;
+            }
+            if (entity instanceof net.minecraft.entity.passive.TameableEntity pet && pet.isTamed()) {
+                return false;
+            }
+            if (entity instanceof net.minecraft.server.network.ServerPlayerEntity p
+                    && io.github.kob1er.astralblight.player.PlayerInfection.isCarrier(p)) {
+                return false;
+            }
         }
         return super.canHit(entity);
     }

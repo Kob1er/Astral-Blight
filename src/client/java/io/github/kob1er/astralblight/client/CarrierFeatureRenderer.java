@@ -370,7 +370,7 @@ public class CarrierFeatureRenderer
     public void render(MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light,
                        AbstractClientPlayerEntity player, float limbAngle, float limbDistance, float tickDelta,
                        float animationProgress, float headYaw, float headPitch) {
-        if (player.isInvisible() || !ClientCarriers.contains(player.getUuid())) {
+        if (player.isInvisible() || !ClientCarriers.showsCarrierForm(player.getUuid())) {
             return;
         }
         animate(animationProgress);
