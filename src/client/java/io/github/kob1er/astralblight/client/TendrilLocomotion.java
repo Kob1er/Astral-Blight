@@ -84,8 +84,7 @@ public final class TendrilLocomotion {
                 continue;
             }
             boolean flying = player.getAbilities().flying;
-            boolean sprinting = player.isSprinting() || player.getVelocity().horizontalLengthSquared() > 0.035;
-            if (!flying && !sprinting) {
+            if (!flying) {
                 continue;
             }
             boolean firstPerson = player == client.player && client.options.getPerspective().isFirstPerson();

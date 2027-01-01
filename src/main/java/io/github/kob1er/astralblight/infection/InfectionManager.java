@@ -118,8 +118,8 @@ public final class InfectionManager {
             if (state.hive) {
                 GlobalSpread.tick(world, state);
             }
-        } else if (state.mode == InfectionState.Mode.RESTORING && step) {
-            Journal.restore(world, state, state.speed * 30);
+        } else if (state.mode == InfectionState.Mode.RESTORING && world.getTime() % 2 == 0) {
+            Journal.restore(world, state, Math.max(800, state.speed * 100));
             if (state.journalRegions.isEmpty()) {
                 state.mode = InfectionState.Mode.PAUSED;
                 state.markDirty();

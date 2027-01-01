@@ -8,12 +8,14 @@ import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtHelper;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.registry.Registries;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.PersistentState;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -67,24 +69,49 @@ final class Journal extends PersistentState {
         return original;
     }
 
-    /** Puts back up to {@code budget} blocks in loaded chunks. */
+    /** Puts back up to {@code budget} blocks in loaded chunks, starting nearest to players. */
     static void restore(ServerWorld world, InfectionState state, int budget) {
-        var regions = state.journalRegions.iterator();
-        while (budget > 0 && regions.hasNext()) {
-            Journal journal = region(world, regions.nextLong());
-            var chunkIterator = journal.chunks.long2ObjectEntrySet().iterator();
-            while (budget > 0 && chunkIterator.hasNext()) {
-                var chunk = chunkIterator.next();
-                if (!world.isChunkLoaded(ChunkPos.getPackedX(chunk.getLongKey()),
-                        ChunkPos.getPackedZ(chunk.getLongKey()))) {
+        List<ServerPlayerEntity> players = world.getPlayers();
+        List<Long> regionOrder = new ArrayList<>(state.journalRegions.size());
+        var regionIt = state.journalRegions.iterator();
+        while (regionIt.hasNext()) {
+            regionOrder.add(regionIt.nextLong());
+        }
+        if (!players.isEmpty() && regionOrder.size() > 1) {
+            regionOrder.sort(Comparator.comparingDouble(r -> regionDistSq(r, players)));
+        }
+
+        for (long regionKey : regionOrder) {
+            if (budget <= 0) {
+                break;
+            }
+            Journal journal = region(world, regionKey);
+            List<Long> loadedChunks = new ArrayList<>();
+            var keyIt = journal.chunks.keySet().iterator();
+            while (keyIt.hasNext()) {
+                long ck = keyIt.nextLong();
+                if (world.isChunkLoaded(ChunkPos.getPackedX(ck), ChunkPos.getPackedZ(ck))) {
+                    loadedChunks.add(ck);
+                }
+            }
+            if (!players.isEmpty() && loadedChunks.size() > 1) {
+                loadedChunks.sort(Comparator.comparingDouble(ck -> chunkDistSq(ck, players)));
+            }
+
+            boolean regionChanged = false;
+            for (long chunkKey : loadedChunks) {
+                if (budget <= 0) {
+                    break;
+                }
+                var blockMap = journal.chunks.get(chunkKey);
+                if (blockMap == null) {
                     continue;
                 }
-                var blocks = chunk.getValue().long2ObjectEntrySet().iterator();
+                var blocks = blockMap.long2ObjectEntrySet().iterator();
                 while (budget > 0 && blocks.hasNext()) {
                     var entry = blocks.next();
                     BlockPos pos = BlockPos.fromLong(entry.getLongKey());
                     BlockState now = world.getBlockState(pos);
-                    // Blocks the player has replaced are left alone; removed plants left air behind.
                     if (InfectionManager.isBlight(now)
                             || now.isAir() && entry.getValue().isIn(ModBlockTags.VEGETATION)) {
                         InfectionManager.put(world, pos, entry.getValue());
@@ -92,18 +119,52 @@ final class Journal extends PersistentState {
                     blocks.remove();
                     state.journalCount--;
                     budget--;
+                    regionChanged = true;
                 }
-                if (chunk.getValue().isEmpty()) {
-                    chunkIterator.remove();
+                if (blockMap.isEmpty()) {
+                    journal.chunks.remove(chunkKey);
+                    regionChanged = true;
                 }
+            }
+            if (regionChanged) {
                 journal.markDirty();
                 state.markDirty();
             }
             if (journal.chunks.isEmpty()) {
-                regions.remove();
+                state.journalRegions.remove(regionKey);
                 state.markDirty();
             }
         }
+    }
+
+    private static double regionDistSq(long regionKey, List<ServerPlayerEntity> players) {
+        double cx = (ChunkPos.getPackedX(regionKey) << 7) + 64.0;
+        double cz = (ChunkPos.getPackedZ(regionKey) << 7) + 64.0;
+        double best = Double.MAX_VALUE;
+        for (ServerPlayerEntity p : players) {
+            double dx = p.getX() - cx;
+            double dz = p.getZ() - cz;
+            double d = dx * dx + dz * dz;
+            if (d < best) {
+                best = d;
+            }
+        }
+        return best;
+    }
+
+    private static double chunkDistSq(long chunkKey, List<ServerPlayerEntity> players) {
+        double cx = (ChunkPos.getPackedX(chunkKey) << 4) + 8.0;
+        double cz = (ChunkPos.getPackedZ(chunkKey) << 4) + 8.0;
+        double best = Double.MAX_VALUE;
+        for (ServerPlayerEntity p : players) {
+            double dx = p.getX() - cx;
+            double dz = p.getZ() - cz;
+            double d = dx * dx + dz * dz;
+            if (d < best) {
+                best = d;
+            }
+        }
+        return best;
     }
 
     @Override
