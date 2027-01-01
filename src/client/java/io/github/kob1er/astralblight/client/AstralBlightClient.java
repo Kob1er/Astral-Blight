@@ -1,14 +1,18 @@
 package io.github.kob1er.astralblight.client;
 
+import io.github.kob1er.astralblight.AstralBlight;
 import io.github.kob1er.astralblight.network.ModPackets;
 import io.github.kob1er.astralblight.registry.BlightVariants;
 import io.github.kob1er.astralblight.registry.ModBlocks;
 import io.github.kob1er.astralblight.registry.ModEntities;
+import io.github.kob1er.astralblight.registry.ModFluids;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderHandlerRegistry;
+import net.fabricmc.fabric.api.client.render.fluid.v1.SimpleFluidRenderHandler;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
@@ -72,6 +76,13 @@ public class AstralBlightClient implements ClientModInitializer {
         BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.BLIGHTED_GRASS, RenderLayer.getCutout());
         BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.ASTRAL_CRYSTAL_CLUSTER, RenderLayer.getCutout());
         BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.SPORE_GROWTH, RenderLayer.getCutout());
+        FluidRenderHandlerRegistry.INSTANCE.register(ModFluids.STILL_ICHOR, ModFluids.FLOWING_ICHOR,
+                new SimpleFluidRenderHandler(
+                        AstralBlight.id("block/ichor_still"),
+                        AstralBlight.id("block/ichor_flow")
+                ));
+        BlockRenderLayerMap.INSTANCE.putFluids(RenderLayer.getTranslucent(),
+                ModFluids.STILL_ICHOR, ModFluids.FLOWING_ICHOR);
         EntityRendererRegistry.register(ModEntities.SPORE_SCOUT, SporeScoutRenderer::new);
         EntityRendererRegistry.register(ModEntities.REAPER,
                 context -> new BlightMobRenderer<>(context, "reaper", 0.8F));

@@ -5,6 +5,7 @@ import io.github.kob1er.astralblight.block.AcidTurretBlock;
 import io.github.kob1er.astralblight.block.AnalyzerBlock;
 import io.github.kob1er.astralblight.block.BlightPlantBlock;
 import io.github.kob1er.astralblight.block.BlightSurfaceBlock;
+import io.github.kob1er.astralblight.block.IchorFluidBlock;
 import io.github.kob1er.astralblight.block.PylonBlock;
 import io.github.kob1er.astralblight.block.SpireCoreBlock;
 import io.github.kob1er.astralblight.block.SporeGrowthBlock;
@@ -13,6 +14,7 @@ import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.ExperienceDroppingBlock;
+import net.minecraft.block.MapColor;
 import net.minecraft.block.PillarBlock;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
@@ -112,6 +114,11 @@ public final class ModBlocks {
 
     public static final Block ACID_TURRET = registerBlock("acid_turret",
             new AcidTurretBlock(AbstractBlock.Settings.copy(Blocks.IRON_BLOCK).nonOpaque()));
+
+    public static final Block ICHOR = Registry.register(Registries.BLOCK, AstralBlight.id("ichor"),
+            new IchorFluidBlock(ModFluids.STILL_ICHOR, AbstractBlock.Settings.copy(Blocks.WATER)
+                    .mapColor(MapColor.PURPLE)
+                    .luminance(state -> 4)));
 
     private ModBlocks() {
     }

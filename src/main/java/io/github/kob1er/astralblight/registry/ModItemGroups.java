@@ -50,6 +50,7 @@ public final class ModItemGroups {
                 entries.add(ModItems.BLIGHT_FRUIT);
                 entries.add(ModItems.RAW_BLIGHT_MEAT);
                 entries.add(ModItems.COOKED_BLIGHT_MEAT);
+                entries.add(ModItems.ICHOR_BUCKET);
                 entries.add(ModItems.ICHOR_CONCENTRATE);
                 entries.add(ModItems.BLUEPRINT);
                 entries.add(ModItems.PLASMA_THROWER);

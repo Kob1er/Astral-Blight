@@ -235,5 +235,7 @@
   "message.astralblight.locked": "Откроется на ранге: %s",
   "message.astralblight.scan": "Тварей роя рядом: %s",
   "message.astralblight.no_anchor": "Не за что зацепиться",
-  "message.astralblight.no_armor": "Тело Носителя отторгает броню"
+  "message.astralblight.no_armor": "Тело Носителя отторгает броню",
+  "block.astralblight.ichor": "Ихор",
+  "item.astralblight.ichor_bucket": "Ведро ихора"
 }

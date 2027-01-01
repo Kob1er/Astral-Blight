@@ -13,6 +13,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.PillarBlock;
+import net.minecraft.state.property.Properties;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
@@ -259,6 +260,14 @@ public final class InfectionManager {
                 continue;
             }
             if (isBlight(current)) {
+                continue;
+            }
+            if (current.isOf(Blocks.WATER) || isUnderwaterPlant(current)) {
+                BlockState ichor = current.isOf(Blocks.WATER)
+                        ? ModBlocks.ICHOR.getDefaultState().with(Properties.LEVEL_15, current.get(Properties.LEVEL_15))
+                        : ModBlocks.ICHOR.getDefaultState();
+                replace(world, state, pos, current, ichor);
+                total++;
                 continue;
             }
             // Vines die and lights go out. Plants on the ground are handled with the ground.
@@ -530,6 +539,8 @@ public final class InfectionManager {
             replacement = Blocks.CHEST.getDefaultState();
         } else if (current.isOf(BlightVariants.FURNACE)) {
             replacement = Blocks.FURNACE.getDefaultState();
+        } else if (current.isOf(ModBlocks.ICHOR)) {
+            replacement = current.getFluidState().isStill() ? Blocks.WATER.getDefaultState() : Blocks.AIR.getDefaultState();
         } else {
             replacement = Blocks.AIR.getDefaultState();
         }
@@ -604,8 +615,16 @@ public final class InfectionManager {
         return state.isOf(ModBlocks.BLIGHTED_LOG) || state.isOf(ModBlocks.BLIGHTED_LEAVES);
     }
 
+    private static boolean isUnderwaterPlant(BlockState state) {
+        return state.isOf(Blocks.SEAGRASS) || state.isOf(Blocks.TALL_SEAGRASS)
+                || state.isOf(Blocks.KELP) || state.isOf(Blocks.KELP_PLANT)
+                || state.isOf(Blocks.BUBBLE_COLUMN);
+    }
+
     static boolean isBlight(BlockState state) {
-        return BlightVariants.isVariant(state) || state.isOf(ModBlocks.SPIRE_CORE) || isBlightedGround(state) || isGrowth(state) || isBlightedTree(state);
+        return BlightVariants.isVariant(state) || state.isOf(ModBlocks.SPIRE_CORE)
+                || state.isOf(ModBlocks.ICHOR) || isBlightedGround(state)
+                || isGrowth(state) || isBlightedTree(state);
     }
 
     private static boolean isLoaded(ServerWorld world, long chunk) {

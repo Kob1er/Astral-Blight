@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "minecraft:glass_bottle"
+    },
+    {
+      "item": "astralblight:ichor_bucket"
+    },
+    {
+      "item": "astralblight:astral_crystal"
+    }
+  ],
+  "result": {
+    "item": "astralblight:ichor_concentrate"
+  }
+}

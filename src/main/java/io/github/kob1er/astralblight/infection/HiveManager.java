@@ -160,7 +160,7 @@ public final class HiveManager {
             }
             int y = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
             BlockState ground = world.getBlockState(new BlockPos(x, y - 1, z));
-            if (InfectionManager.isBlight(ground)) {
+            if (InfectionManager.isBlight(ground) && ground.getFluidState().isEmpty()) {
                 BUILDS.add(new Build(new BlockPos(x, y - 1, z), random.nextBetween(16, 26)));
                 world.playSound(null, x, y, z, ModSounds.HIVE_HORN, SoundCategory.AMBIENT, 5.0F, 0.6F);
                 return;

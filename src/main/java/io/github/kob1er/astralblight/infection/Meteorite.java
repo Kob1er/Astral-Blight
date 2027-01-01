@@ -78,6 +78,7 @@ final class Meteorite {
         site.spikes();
         site.ores();
         BlockPos core = site.heart();
+        site.ichorPool();
         state.markDirty();
         return core;
     }
@@ -293,6 +294,25 @@ final class Meteorite {
         BlockPos core = new BlockPos(x, base + 3, z);
         set(core, ModBlocks.BLIGHT_CORE.getDefaultState());
         return core;
+    }
+
+    /** Shallow pool of glowing ichor at the bottom of the pit, ringing the heart mound. */
+    private void ichorPool() {
+        BlockPos.Mutable pos = new BlockPos.Mutable();
+        int surface = y - DEPTH + 1;
+        for (int dx = -8; dx <= 8; dx++) {
+            for (int dz = -8; dz <= 8; dz++) {
+                if (dx * dx + dz * dz > 64) {
+                    continue;
+                }
+                for (int by = y - DEPTH; by <= surface; by++) {
+                    pos.set(x + dx, by, z + dz);
+                    if (world.getBlockState(pos).isAir()) {
+                        set(pos, ModBlocks.ICHOR.getDefaultState());
+                    }
+                }
+            }
+        }
     }
 
     /** Places blighted ground and remembers the solid block that was there. */

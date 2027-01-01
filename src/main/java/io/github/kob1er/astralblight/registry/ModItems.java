@@ -10,8 +10,10 @@ import net.minecraft.entity.mob.MobEntity;
 import io.github.kob1er.astralblight.item.PlasmaThrowerItem;
 import io.github.kob1er.astralblight.item.PureSerumItem;
 import net.minecraft.item.ArmorItem;
+import net.minecraft.item.BucketItem;
 import net.minecraft.item.FoodComponent;
 import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 import net.minecraft.item.SpawnEggItem;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
@@ -49,6 +51,9 @@ public final class ModItems {
             new FoodComponent.Builder().hunger(4).saturationModifier(0.4F).build());
     public static final Item GRAZER_EGG = egg("grazer", ModEntities.GRAZER, 0x4A2050, 0xE8B8E0);
 
+    public static final Item ICHOR_BUCKET = Registry.register(Registries.ITEM,
+            AstralBlight.id("ichor_bucket"),
+            new BucketItem(ModFluids.STILL_ICHOR, new Item.Settings().recipeRemainder(Items.BUCKET).maxCount(1)));
     public static final Item ICHOR_CONCENTRATE = Registry.register(Registries.ITEM,
             AstralBlight.id("ichor_concentrate"),
             new IchorConcentrateItem(new Item.Settings().maxCount(16)));

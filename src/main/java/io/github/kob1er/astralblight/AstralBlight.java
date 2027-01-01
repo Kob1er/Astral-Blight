@@ -18,6 +18,7 @@ import io.github.kob1er.astralblight.player.PlayerInfection;
 import io.github.kob1er.astralblight.registry.ModBlocks;
 import io.github.kob1er.astralblight.registry.ModEffects;
 import io.github.kob1er.astralblight.registry.ModEntities;
+import io.github.kob1er.astralblight.registry.ModFluids;
 import io.github.kob1er.astralblight.registry.ModItemGroups;
 import io.github.kob1er.astralblight.registry.ModItems;
 import io.github.kob1er.astralblight.registry.ModSounds;
@@ -37,6 +38,7 @@ public class AstralBlight implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        ModFluids.register();
         ModBlocks.register();
         BlightVariants.register();
         BlightBlockEntities.register();
