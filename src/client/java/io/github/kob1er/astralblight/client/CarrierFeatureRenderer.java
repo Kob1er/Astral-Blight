@@ -55,7 +55,7 @@ public class CarrierFeatureRenderer
                         .uv(75, 33).cuboid(-4.5F, -8.5F, -4.5F, 9.0F, 3.0F, 0.7F)
                         .uv(96, 33).cuboid(-4.5F, -5.5F, -4.5F, 9.0F, 3.0F, 0.6F)
                         .uv(34, 39).cuboid(-2.5F, -2.5F, -4.5F, 5.0F, 2.0F, 0.6F)
-                        .uv(121, 25).cuboid(-0.5F, -5.5F, -4.9F, 1.0F, 3.5F, 0.6F)
+                        .uv(121, 25).cuboid(-0.5F, -5.56F, -4.94F, 1.0F, 3.5F, 0.6F)
                         .uv(47, 39).cuboid(-3.5F, -5.0F, -4.8F, 2.2F, 1.3F, 0.4F)
                         .uv(47, 39).cuboid(1.3F, -5.0F, -4.8F, 2.2F, 1.3F, 0.4F)
                         .uv(68, 39).cuboid(-3.8F, -7.0F, -4.8F, 1.3F, 1.0F, 0.4F)

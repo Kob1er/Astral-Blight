@@ -56,12 +56,12 @@ public class InfectionStageRenderer
         root.addChild("pustules", ModelPartBuilder.create()
                 .uv(0, 0).cuboid(-6.0F, -1.0F, -2.5F, 3.0F, 3.0F, 5.0F)
                 .uv(0, 0).cuboid(3.0F, -1.0F, -2.5F, 3.0F, 3.0F, 5.0F)
-                .uv(16, 0).cuboid(-1.5F, 1.5F, 2.0F, 3.0F, 3.0F, 2.0F),
+                .uv(16, 0).cuboid(-1.5F, 1.5F, 2.04F, 3.0F, 3.0F, 2.0F),
                 ModelTransform.NONE);
         root.addChild("spikes", ModelPartBuilder.create()
-                .uv(0, 10).cuboid(-1.0F, 1.0F, 2.0F, 2.0F, 2.0F, 4.0F)
-                .uv(0, 10).cuboid(-1.0F, 4.5F, 2.0F, 2.0F, 2.0F, 4.5F)
-                .uv(0, 10).cuboid(-1.0F, 8.0F, 2.0F, 2.0F, 2.0F, 3.5F),
+                .uv(0, 10).cuboid(-1.0F, 1.0F, 2.10F, 2.0F, 2.0F, 4.0F)
+                .uv(0, 10).cuboid(-1.0F, 4.5F, 2.10F, 2.0F, 2.0F, 4.5F)
+                .uv(0, 10).cuboid(-1.0F, 8.0F, 2.10F, 2.0F, 2.0F, 3.5F),
                 ModelTransform.NONE);
         root.addChild("bud_left", ModelPartBuilder.create()
                 .uv(12, 12).cuboid(-1.0F, -1.0F, 0.0F, 2.0F, 2.0F, 7.0F),

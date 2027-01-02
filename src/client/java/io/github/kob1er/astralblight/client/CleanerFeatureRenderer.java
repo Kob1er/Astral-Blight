@@ -44,7 +44,7 @@ public class CleanerFeatureRenderer
                 .uv(0, 0).cuboid(-3.0F, 1.0F, 2.6F, 6.0F, 9.0F, 3.0F)
                 .uv(32, 0).cuboid(-2.0F, -0.5F, 3.4F, 1.0F, 2.0F, 1.0F)
                 .uv(32, 0).cuboid(1.0F, -0.5F, 3.4F, 1.0F, 2.0F, 1.0F)
-                .uv(48, 48).cuboid(3.0F, -1.2F, -2.0F, 2.0F, 2.0F, 2.0F), ModelTransform.NONE);
+                .uv(48, 48).cuboid(3.0F, -1.2F, -2.06F, 2.0F, 2.0F, 2.0F), ModelTransform.NONE);
 
         // Respirator with two round filters, and goggles.
         root.addChild("head", ModelPartBuilder.create()
@@ -53,7 +53,7 @@ public class CleanerFeatureRenderer
                 .uv(20, 16).cuboid(2.0F, -3.0F, -5.6F, 2.0F, 2.0F, 2.0F)
                 .uv(56, 56).cuboid(-3.5F, -5.5F, -4.8F, 2.5F, 1.5F, 0.5F)
                 .uv(56, 56).cuboid(1.0F, -5.5F, -4.8F, 2.5F, 1.5F, 0.5F)
-                .uv(32, 16).cuboid(-4.6F, -5.0F, -4.4F, 9.2F, 0.6F, 0.4F), ModelTransform.NONE);
+                .uv(32, 16).cuboid(-4.6F, -5.0F, -4.46F, 9.2F, 0.6F, 0.4F), ModelTransform.NONE);
 
         return TexturedModelData.of(data, 64, 64);
     }
