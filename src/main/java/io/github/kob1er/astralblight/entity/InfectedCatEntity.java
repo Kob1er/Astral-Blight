@@ -16,8 +16,22 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.world.World;
+import software.bernie.geckolib.animatable.GeoEntity;
+import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.core.animation.AnimatableManager;
+import software.bernie.geckolib.core.animation.AnimationController;
+import software.bernie.geckolib.core.animation.RawAnimation;
+import software.bernie.geckolib.core.object.PlayState;
+import software.bernie.geckolib.util.GeckoLibUtil;
 
-public class InfectedCatEntity extends CatEntity implements InfectedAnimal {
+public class InfectedCatEntity extends CatEntity implements InfectedAnimal, GeoEntity {
+    private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("idle");
+    private static final RawAnimation WALK = RawAnimation.begin().thenLoop("walk");
+    private static final RawAnimation SIT = RawAnimation.begin().thenLoop("sit");
+    private static final RawAnimation ATTACK = RawAnimation.begin().thenPlay("attack");
+
+    private final AnimatableInstanceCache animationCache = GeckoLibUtil.createInstanceCache(this);
+
     public InfectedCatEntity(EntityType<? extends CatEntity> type, World world) {
         super(type, world);
     }
@@ -40,6 +54,7 @@ public class InfectedCatEntity extends CatEntity implements InfectedAnimal {
         boolean hit = super.tryAttack(target);
         if (hit) {
             InfectedAnimals.infect(this, target);
+            triggerAnim("attack", "attack");
         }
         return hit;
     }
@@ -62,5 +77,22 @@ public class InfectedCatEntity extends CatEntity implements InfectedAnimal {
         }
         ItemStack held = player.getStackInHand(hand);
         return held.isOf(ModItems.VILLAGER_BONE) ? InfectedAnimals.tame(this, player, held) : ActionResult.PASS;
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new AnimationController<>(this, "move", 4, state -> {
+            if (isInSittingPose()) {
+                return state.setAndContinue(SIT);
+            }
+            return state.setAndContinue(state.isMoving() ? WALK : IDLE);
+        }));
+        controllers.add(new AnimationController<>(this, "attack", 0, state -> PlayState.STOP)
+                .triggerableAnim("attack", ATTACK));
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return animationCache;
     }
 }

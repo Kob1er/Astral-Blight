@@ -7,13 +7,26 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.passive.PassiveEntity;
 import net.minecraft.entity.passive.PigEntity;
+import net.minecraft.entity.passive.PassiveEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.world.World;
+import software.bernie.geckolib.animatable.GeoEntity;
+import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.core.animation.AnimatableManager;
+import software.bernie.geckolib.core.animation.AnimationController;
+import software.bernie.geckolib.core.animation.RawAnimation;
+import software.bernie.geckolib.core.object.PlayState;
+import software.bernie.geckolib.util.GeckoLibUtil;
 
-public class InfectedPigEntity extends PigEntity implements InfectedAnimal {
+public class InfectedPigEntity extends PigEntity implements InfectedAnimal, GeoEntity {
+    private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("idle");
+    private static final RawAnimation WALK = RawAnimation.begin().thenLoop("walk");
+    private static final RawAnimation ATTACK = RawAnimation.begin().thenPlay("attack");
+
+    private final AnimatableInstanceCache animationCache = GeckoLibUtil.createInstanceCache(this);
+
     public InfectedPigEntity(EntityType<? extends PigEntity> type, World world) {
         super(type, world);
     }
@@ -36,6 +49,7 @@ public class InfectedPigEntity extends PigEntity implements InfectedAnimal {
         boolean hit = super.tryAttack(target);
         if (hit) {
             InfectedAnimals.infect(this, target);
+            triggerAnim("attack", "attack");
         }
         return hit;
     }
@@ -48,5 +62,18 @@ public class InfectedPigEntity extends PigEntity implements InfectedAnimal {
     @Override
     public PigEntity createChild(ServerWorld world, PassiveEntity mate) {
         return ModEntities.INFECTED_PIG.create(world);
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new AnimationController<>(this, "move", 4,
+                state -> state.setAndContinue(state.isMoving() ? WALK : IDLE)));
+        controllers.add(new AnimationController<>(this, "attack", 0, state -> PlayState.STOP)
+                .triggerableAnim("attack", ATTACK));
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return animationCache;
     }
 }

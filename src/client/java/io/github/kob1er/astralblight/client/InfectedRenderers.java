@@ -3,105 +3,54 @@ package io.github.kob1er.astralblight.client;
 import io.github.kob1er.astralblight.AstralBlight;
 import io.github.kob1er.astralblight.registry.ModEntities;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
-import net.minecraft.client.render.entity.CatEntityRenderer;
-import net.minecraft.client.render.entity.ChickenEntityRenderer;
-import net.minecraft.client.render.entity.CowEntityRenderer;
+import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.EntityRendererFactory;
-import net.minecraft.client.render.entity.MobEntityRenderer;
-import net.minecraft.client.render.entity.PigEntityRenderer;
-import net.minecraft.client.render.entity.WolfEntityRenderer;
-import net.minecraft.client.render.entity.model.EntityModelLayers;
-import net.minecraft.client.render.entity.model.SheepEntityModel;
-import net.minecraft.entity.passive.CatEntity;
-import net.minecraft.entity.passive.ChickenEntity;
-import net.minecraft.entity.passive.CowEntity;
-import net.minecraft.entity.passive.PigEntity;
-import net.minecraft.entity.passive.SheepEntity;
-import net.minecraft.entity.passive.WolfEntity;
-import net.minecraft.util.Identifier;
+import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.entity.passive.AnimalEntity;
+import software.bernie.geckolib.animatable.GeoEntity;
+import software.bernie.geckolib.model.DefaultedEntityGeoModel;
+import software.bernie.geckolib.renderer.GeoEntityRenderer;
+import software.bernie.geckolib.renderer.layer.AutoGlowingGeoLayer;
 
-/** Vanilla animal shapes with infected hides. */
+/** Mutated GeckoLib models, animations and emissive glowmasks for all infected passive mobs. */
 public final class InfectedRenderers {
     private InfectedRenderers() {
     }
 
-    private static Identifier hide(String animal) {
-        return AstralBlight.id("textures/entity/infected_" + animal + ".png");
-    }
-
     public static void register() {
-        EntityRendererRegistry.register(ModEntities.INFECTED_COW, Cow::new);
-        EntityRendererRegistry.register(ModEntities.INFECTED_PIG, Pig::new);
-        EntityRendererRegistry.register(ModEntities.INFECTED_SHEEP, Sheep::new);
-        EntityRendererRegistry.register(ModEntities.INFECTED_CHICKEN, Chicken::new);
-        EntityRendererRegistry.register(ModEntities.INFECTED_WOLF, Wolf::new);
-        EntityRendererRegistry.register(ModEntities.INFECTED_CAT, Cat::new);
+        EntityRendererRegistry.register(ModEntities.INFECTED_COW,
+                context -> new InfectedAnimalRenderer<>(context, "infected_cow", 0.7F));
+        EntityRendererRegistry.register(ModEntities.INFECTED_PIG,
+                context -> new InfectedAnimalRenderer<>(context, "infected_pig", 0.7F));
+        EntityRendererRegistry.register(ModEntities.INFECTED_SHEEP,
+                context -> new InfectedAnimalRenderer<>(context, "infected_sheep", 0.7F));
+        EntityRendererRegistry.register(ModEntities.INFECTED_CHICKEN,
+                context -> new InfectedAnimalRenderer<>(context, "infected_chicken", 0.35F));
+        EntityRendererRegistry.register(ModEntities.INFECTED_WOLF,
+                context -> new InfectedAnimalRenderer<>(context, "infected_wolf", 0.5F));
+        EntityRendererRegistry.register(ModEntities.INFECTED_CAT,
+                context -> new InfectedAnimalRenderer<>(context, "infected_cat", 0.4F));
     }
 
-    private static final class Cow extends CowEntityRenderer {
-        Cow(EntityRendererFactory.Context context) {
-            super(context);
+    private static final class InfectedAnimalRenderer<T extends AnimalEntity & GeoEntity>
+            extends GeoEntityRenderer<T> {
+        InfectedAnimalRenderer(EntityRendererFactory.Context context, String name, float shadow) {
+            super(context, new DefaultedEntityGeoModel<>(AstralBlight.id(name), true));
+            addRenderLayer(new AutoGlowingGeoLayer<>(this));
+            this.shadowRadius = shadow;
         }
 
         @Override
-        public Identifier getTexture(CowEntity entity) {
-            return hide("cow");
-        }
-    }
-
-    private static final class Pig extends PigEntityRenderer {
-        Pig(EntityRendererFactory.Context context) {
-            super(context);
-        }
-
-        @Override
-        public Identifier getTexture(PigEntity entity) {
-            return hide("pig");
-        }
-    }
-
-    /** Without the wool layer: the fleece has rotted away. */
-    private static final class Sheep extends MobEntityRenderer<SheepEntity, SheepEntityModel<SheepEntity>> {
-        Sheep(EntityRendererFactory.Context context) {
-            super(context, new SheepEntityModel<>(context.getPart(EntityModelLayers.SHEEP)), 0.7F);
-        }
-
-        @Override
-        public Identifier getTexture(SheepEntity entity) {
-            return hide("sheep");
-        }
-    }
-
-    private static final class Chicken extends ChickenEntityRenderer {
-        Chicken(EntityRendererFactory.Context context) {
-            super(context);
-        }
-
-        @Override
-        public Identifier getTexture(ChickenEntity entity) {
-            return hide("chicken");
-        }
-    }
-
-    private static final class Wolf extends WolfEntityRenderer {
-        Wolf(EntityRendererFactory.Context context) {
-            super(context);
-        }
-
-        @Override
-        public Identifier getTexture(WolfEntity entity) {
-            return hide("wolf");
-        }
-    }
-
-    private static final class Cat extends CatEntityRenderer {
-        Cat(EntityRendererFactory.Context context) {
-            super(context);
-        }
-
-        @Override
-        public Identifier getTexture(CatEntity entity) {
-            return hide("cat");
+        public void render(T entity, float entityYaw, float partialTick, MatrixStack poseStack,
+                           VertexConsumerProvider bufferSource, int packedLight) {
+            if (entity.isBaby()) {
+                poseStack.push();
+                poseStack.scale(0.55F, 0.55F, 0.55F);
+                super.render(entity, entityYaw, partialTick, poseStack, bufferSource, packedLight);
+                poseStack.pop();
+                return;
+            }
+            super.render(entity, entityYaw, partialTick, poseStack, bufferSource, packedLight);
         }
     }
 }
