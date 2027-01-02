@@ -1,7 +1,18 @@
 {
   "variants": {
-    "": {
-      "model": "astralblight:block/blighted_grass"
-    }
+    "": [
+      {
+        "model": "astralblight:block/blighted_grass",
+        "weight": 3
+      },
+      {
+        "model": "astralblight:block/blighted_grass_1",
+        "weight": 2
+      },
+      {
+        "model": "astralblight:block/blighted_grass_2",
+        "weight": 2
+      }
+    ]
   }
 }
