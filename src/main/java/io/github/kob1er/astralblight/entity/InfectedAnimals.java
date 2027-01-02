@@ -15,6 +15,7 @@ import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.passive.CatEntity;
+import net.minecraft.entity.passive.PassiveEntity;
 import net.minecraft.entity.passive.TameableEntity;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.entity.passive.WolfEntity;
@@ -25,6 +26,7 @@ import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 
@@ -160,8 +162,45 @@ public final class InfectedAnimals {
         return ActionResult.SUCCESS;
     }
 
+    /** Cures an infected animal (or infected villager) back into its healthy vanilla form. */
+    public static boolean cureEntity(ServerWorld world, MobEntity mob) {
+        if (!mob.isAlive() || mob.isRemoved()) {
+            return false;
+        }
+        if (mob instanceof InfectedVillagerEntity villager) {
+            return villager.cure(world) != null;
+        }
+        if (!(mob instanceof InfectedAnimal)) {
+            return false;
+        }
+        if (mob instanceof TameableEntity pet && pet.isTamed()) {
+            return false;
+        }
+        EntityType<? extends MobEntity> vanilla = vanillaOf(mob.getType());
+        if (vanilla == null) {
+            return false;
+        }
+        boolean baby = mob.isBaby();
+        MobEntity cured = mob.convertTo(vanilla, true);
+        if (cured == null) {
+            return false;
+        }
+        if (baby && cured instanceof PassiveEntity passive) {
+            passive.setBaby(true);
+        }
+        cured.setHealth(cured.getMaxHealth());
+        cured.clearStatusEffects();
+        world.spawnParticles(ParticleTypes.HAPPY_VILLAGER,
+                cured.getX(), cured.getBodyY(0.6), cured.getZ(), 16, 0.45, 0.5, 0.45, 0.04);
+        world.spawnParticles(ParticleTypes.END_ROD,
+                cured.getX(), cured.getBodyY(0.5), cured.getZ(), 10, 0.35, 0.4, 0.35, 0.03);
+        world.playSound(null, cured.getBlockPos(), SoundEvents.ENTITY_ZOMBIE_VILLAGER_CURE,
+                SoundCategory.NEUTRAL, 0.45F, 1.35F);
+        return true;
+    }
+
     /** The infected form of a vanilla animal, or null if it has none. */
-    static EntityType<? extends MobEntity> formOf(EntityType<?> type) {
+    public static EntityType<? extends MobEntity> formOf(EntityType<?> type) {
         if (type == EntityType.COW) {
             return ModEntities.INFECTED_COW;
         }
@@ -181,7 +220,7 @@ public final class InfectedAnimals {
     }
 
     /** The ordinary vanilla animal corresponding to an infected form, or null. */
-    static EntityType<? extends MobEntity> vanillaOf(EntityType<?> type) {
+    public static EntityType<? extends MobEntity> vanillaOf(EntityType<?> type) {
         if (type == ModEntities.INFECTED_COW) {
             return EntityType.COW;
         }

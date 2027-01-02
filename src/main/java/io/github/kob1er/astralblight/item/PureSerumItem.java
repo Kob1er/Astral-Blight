@@ -1,10 +1,14 @@
 package io.github.kob1er.astralblight.item;
 
+import io.github.kob1er.astralblight.entity.InfectedAnimal;
+import io.github.kob1er.astralblight.entity.InfectedAnimals;
 import io.github.kob1er.astralblight.player.PlayerInfection;
 import io.github.kob1er.astralblight.registry.ModEffects;
 import io.github.kob1er.astralblight.registry.ModItems;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -55,16 +59,25 @@ public class PureSerumItem extends Item {
 
     @Override
     public ActionResult useOnEntity(ItemStack stack, PlayerEntity user, LivingEntity entity, Hand hand) {
-        if (!(entity instanceof PlayerEntity)) {
-            return ActionResult.PASS;
-        }
-        if (entity instanceof ServerPlayerEntity patient) {
-            cure(patient);
-            if (!user.getAbilities().creativeMode) {
-                user.getStackInHand(hand).decrement(1);
+        if (entity instanceof PlayerEntity) {
+            if (entity instanceof ServerPlayerEntity patient) {
+                cure(patient);
+                if (!user.getAbilities().creativeMode) {
+                    user.getStackInHand(hand).decrement(1);
+                }
             }
+            return ActionResult.success(user.getWorld().isClient);
         }
-        return ActionResult.success(user.getWorld().isClient);
+        if (entity instanceof InfectedAnimal && entity instanceof MobEntity mob) {
+            if (user.getWorld() instanceof ServerWorld serverWorld && InfectedAnimals.cureEntity(serverWorld, mob)) {
+                if (!user.getAbilities().creativeMode) {
+                    user.getStackInHand(hand).decrement(1);
+                    user.getInventory().offerOrDrop(new ItemStack(Items.GLASS_BOTTLE));
+                }
+            }
+            return ActionResult.success(user.getWorld().isClient);
+        }
+        return ActionResult.PASS;
     }
 
     private static void cure(ServerPlayerEntity player) {

@@ -100,6 +100,7 @@ public final class ModItems {
     public static final Item INFECTED_CHICKEN_EGG = egg("infected_chicken", ModEntities.INFECTED_CHICKEN, 0x8A6A80, 0xC01830);
     public static final Item INFECTED_WOLF_EGG = egg("infected_wolf", ModEntities.INFECTED_WOLF, 0x22101E, 0xFF3040);
     public static final Item INFECTED_CAT_EGG = egg("infected_cat", ModEntities.INFECTED_CAT, 0x1A0C22, 0xB040FF);
+    public static final Item INFECTED_VILLAGER_EGG = egg("infected_villager", ModEntities.INFECTED_VILLAGER, 0x52324A, 0xF2389A);
 
     private ModItems() {
     }

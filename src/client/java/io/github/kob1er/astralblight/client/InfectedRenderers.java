@@ -6,7 +6,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.EntityRendererFactory;
 import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.entity.passive.AnimalEntity;
+import net.minecraft.entity.mob.MobEntity;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
@@ -30,9 +30,11 @@ public final class InfectedRenderers {
                 context -> new InfectedAnimalRenderer<>(context, "infected_wolf", 0.5F));
         EntityRendererRegistry.register(ModEntities.INFECTED_CAT,
                 context -> new InfectedAnimalRenderer<>(context, "infected_cat", 0.4F));
+        EntityRendererRegistry.register(ModEntities.INFECTED_VILLAGER,
+                context -> new InfectedAnimalRenderer<>(context, "infected_villager", 0.5F));
     }
 
-    private static final class InfectedAnimalRenderer<T extends AnimalEntity & GeoEntity>
+    private static final class InfectedAnimalRenderer<T extends MobEntity & GeoEntity>
             extends GeoEntityRenderer<T> {
         InfectedAnimalRenderer(EntityRendererFactory.Context context, String name, float shadow) {
             super(context, new DefaultedEntityGeoModel<>(AstralBlight.id(name), true));

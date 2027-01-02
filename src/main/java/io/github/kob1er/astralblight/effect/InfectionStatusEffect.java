@@ -2,6 +2,7 @@ package io.github.kob1er.astralblight.effect;
 
 import io.github.kob1er.astralblight.entity.InfectedAnimal;
 import io.github.kob1er.astralblight.entity.InfectedAnimals;
+import io.github.kob1er.astralblight.entity.InfectedVillagerEntity;
 import io.github.kob1er.astralblight.player.PlayerInfection;
 import io.github.kob1er.astralblight.registry.ModEntities;
 import io.github.kob1er.astralblight.registry.ModSounds;
@@ -13,6 +14,9 @@ import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.passive.CatEntity;
 import net.minecraft.entity.passive.PassiveEntity;
 import net.minecraft.entity.passive.TameableEntity;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.entity.passive.WolfEntity;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -57,7 +61,18 @@ public class InfectionStatusEffect extends StatusEffect {
             }
             return;
         }
-        if (animal.hasCustomName() || world.getDifficulty() == Difficulty.PEACEFUL) {
+        if (animal.hasCustomName() || world.getDifficulty() == Difficulty.PEACEFUL || animal instanceof InfectedAnimal) {
+            return;
+        }
+        if (animal instanceof VillagerEntity villager) {
+            InfectedVillagerEntity.convertFrom(world, villager);
+            return;
+        }
+        EntityType<? extends MobEntity> infectedForm = InfectedAnimals.formOf(animal.getType());
+        if (infectedForm != null) {
+            world.spawnParticles(ParticleTypes.WITCH,
+                    animal.getX(), animal.getBodyY(0.5), animal.getZ(), 24, 0.4, 0.4, 0.4, 0.05);
+            animal.convertTo(infectedForm, true);
             return;
         }
         world.spawnParticles(ParticleTypes.DAMAGE_INDICATOR,

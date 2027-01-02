@@ -300,5 +300,10 @@
   "item.astralblight.cooked_infected_chicken": "Cooked Infected Chicken",
   "block.astralblight.barrier_pylon": "Barrier Pylon",
   "message.astralblight.barrier_empty": "The barrier pylon needs coal or an astral crystal",
-  "message.astralblight.barrier_status": "Monster barrier: radius %s, fuel for ~%s min."
+  "message.astralblight.barrier_status": "Monster barrier: radius %s, fuel for ~%s min.",
+  "entity.astralblight.infected_villager": "Infected Villager",
+  "item.astralblight.infected_villager_spawn_egg": "Infected Villager Spawn Egg",
+  "message.astralblight.village_infected": "This village has already been consumed by the blight...",
+  "command.astralblight.village_infected": "Infected nearest village at X: %s, Y: %s, Z: %s",
+  "command.astralblight.no_village": "No village found nearby"
 }

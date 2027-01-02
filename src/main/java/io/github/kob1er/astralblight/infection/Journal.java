@@ -3,6 +3,7 @@ package io.github.kob1er.astralblight.infection;
 import io.github.kob1er.astralblight.registry.ModBlockTags;
 import it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap;
 import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtHelper;
@@ -112,9 +113,12 @@ final class Journal extends PersistentState {
                     var entry = blocks.next();
                     BlockPos pos = BlockPos.fromLong(entry.getLongKey());
                     BlockState now = world.getBlockState(pos);
-                    if (InfectionManager.isBlight(now)
-                            || now.isAir() && entry.getValue().isIn(ModBlockTags.VEGETATION)) {
-                        InfectionManager.put(world, pos, entry.getValue());
+                    BlockState orig = entry.getValue();
+                    boolean wasClearedProp = orig.isIn(ModBlockTags.VEGETATION)
+                            || orig.isOf(Blocks.TORCH) || orig.isOf(Blocks.WALL_TORCH)
+                            || orig.isOf(Blocks.LANTERN) || orig.isOf(Blocks.VINE);
+                    if (InfectionManager.isBlight(now) || (now.isAir() && wasClearedProp)) {
+                        InfectionManager.put(world, pos, orig);
                     }
                     blocks.remove();
                     state.journalCount--;

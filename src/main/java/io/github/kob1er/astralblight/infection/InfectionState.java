@@ -68,6 +68,10 @@ public class InfectionState extends PersistentState {
     final LongArrayList spires = new LongArrayList();
     /** Bio-Grid positions blocking local blight spread. */
     final LongOpenHashSet bioGrids = new LongOpenHashSet();
+    /** Centers of infected villages (for inhabitant conversion and tracking). */
+    final LongOpenHashSet infectedVillages = new LongOpenHashSet();
+    /** Quantized keys of villages already evaluated for natural infection. */
+    final LongOpenHashSet checkedVillages = new LongOpenHashSet();
     int speed = 10;
     int maxRadius = 96;
     /** Time of day when the calm phase began, or -1 if it has not started. */
@@ -176,6 +180,8 @@ public class InfectionState extends PersistentState {
         nbt.putLongArray("journalRegions", journalRegions.toLongArray());
         nbt.putLongArray("spires", spires.toLongArray());
         nbt.putLongArray("bioGrids", bioGrids.toLongArray());
+        nbt.putLongArray("infectedVillages", infectedVillages.toLongArray());
+        nbt.putLongArray("checkedVillages", checkedVillages.toLongArray());
 
         NbtList fociList = new NbtList();
         for (Focus focus : foci) {
@@ -271,6 +277,12 @@ public class InfectionState extends PersistentState {
         }
         for (long grid : nbt.getLongArray("bioGrids")) {
             state.bioGrids.add(grid);
+        }
+        for (long vPos : nbt.getLongArray("infectedVillages")) {
+            state.infectedVillages.add(vPos);
+        }
+        for (long vKey : nbt.getLongArray("checkedVillages")) {
+            state.checkedVillages.add(vKey);
         }
 
         NbtList fociList = nbt.getList("foci", NbtElement.COMPOUND_TYPE);

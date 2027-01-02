@@ -10,6 +10,7 @@ import io.github.kob1er.astralblight.entity.InfectedSheepEntity;
 import io.github.kob1er.astralblight.entity.InfectedChickenEntity;
 import io.github.kob1er.astralblight.entity.InfectedWolfEntity;
 import io.github.kob1er.astralblight.entity.InfectedCatEntity;
+import io.github.kob1er.astralblight.entity.InfectedVillagerEntity;
 import io.github.kob1er.astralblight.entity.ReaperEntity;
 import io.github.kob1er.astralblight.entity.SpitterEntity;
 import io.github.kob1er.astralblight.entity.SporeScoutEntity;
@@ -69,6 +70,8 @@ public final class ModEntities {
             animal("infected_wolf", InfectedWolfEntity::new, 0.6F, 0.85F);
     public static final EntityType<InfectedCatEntity> INFECTED_CAT =
             animal("infected_cat", InfectedCatEntity::new, 0.6F, 0.7F);
+    public static final EntityType<InfectedVillagerEntity> INFECTED_VILLAGER =
+            monster("infected_villager", InfectedVillagerEntity::new, 0.6F, 1.95F);
 
     private ModEntities() {
     }
@@ -108,5 +111,6 @@ public final class ModEntities {
                 .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 1.0));
         FabricDefaultAttributeRegistry.register(INFECTED_WOLF, WolfEntity.createWolfAttributes());
         FabricDefaultAttributeRegistry.register(INFECTED_CAT, CatEntity.createCatAttributes());
+        FabricDefaultAttributeRegistry.register(INFECTED_VILLAGER, InfectedVillagerEntity.createAttributes());
     }
 }

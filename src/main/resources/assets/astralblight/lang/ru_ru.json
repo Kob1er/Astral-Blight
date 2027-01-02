@@ -300,5 +300,10 @@
   "item.astralblight.cooked_infected_chicken": "Жареная заражённая курятина",
   "block.astralblight.barrier_pylon": "Барьерный пилон",
   "message.astralblight.barrier_empty": "Барьерному пилону нужен уголь или астральный кристалл",
-  "message.astralblight.barrier_status": "Барьер от монстров: радиус %s, топлива примерно на %s мин."
+  "message.astralblight.barrier_status": "Барьер от монстров: радиус %s, топлива примерно на %s мин.",
+  "entity.astralblight.infected_villager": "Заражённый житель",
+  "item.astralblight.infected_villager_spawn_egg": "Яйцо призыва: заражённый житель",
+  "message.astralblight.village_infected": "Эта деревня уже поглощена заразой...",
+  "command.astralblight.village_infected": "Ближайшая деревня заражена на X: %s, Y: %s, Z: %s",
+  "command.astralblight.no_village": "Поблизости не найдено деревень"
 }

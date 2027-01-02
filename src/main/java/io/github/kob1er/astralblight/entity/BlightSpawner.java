@@ -13,6 +13,7 @@ import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.passive.TameableEntity;
+import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -59,25 +60,20 @@ public final class BlightSpawner {
             if (!includeManual && entity.getCommandTags().contains(MANUAL_TAG)) {
                 continue;
             }
-            if (entity instanceof BlightCreature) {
+            if (entity instanceof InfectedVillagerEntity villager) {
+                if (villager.cure(world) != null) {
+                    purged++;
+                }
+            } else if (entity instanceof InfectedAnimal && entity instanceof MobEntity mob) {
+                if (InfectedAnimals.cureEntity(world, mob)) {
+                    purged++;
+                }
+            } else if (entity instanceof BlightCreature) {
                 world.spawnParticles(ParticleTypes.END_ROD,
                         entity.getX(), entity.getBodyY(0.5), entity.getZ(), 18, 0.45, 0.6, 0.45, 0.06);
                 world.spawnParticles(ParticleTypes.SOUL,
                         entity.getX(), entity.getBodyY(0.5), entity.getZ(), 6, 0.3, 0.4, 0.3, 0.03);
                 entity.discard();
-                purged++;
-            } else if (entity instanceof InfectedAnimal && entity instanceof MobEntity mob) {
-                if (mob instanceof TameableEntity pet && pet.isTamed()) {
-                    continue;
-                }
-                world.spawnParticles(ParticleTypes.END_ROD,
-                        mob.getX(), mob.getBodyY(0.5), mob.getZ(), 12, 0.4, 0.4, 0.4, 0.04);
-                EntityType<? extends MobEntity> vanilla = InfectedAnimals.vanillaOf(mob.getType());
-                if (vanilla != null) {
-                    mob.convertTo(vanilla, true);
-                } else {
-                    mob.discard();
-                }
                 purged++;
             } else if (entity instanceof GrazerEntity) {
                 world.spawnParticles(ParticleTypes.END_ROD,
@@ -90,12 +86,17 @@ public final class BlightSpawner {
     }
 
     private static void tick(ServerWorld world) {
-        if (world.getRegistryKey() != World.OVERWORLD || world.getTime() % 60 != 0) {
+        if (world.getRegistryKey() != World.OVERWORLD) {
             return;
         }
         InfectionState state = InfectionState.get(world);
         if (state.mode() == InfectionState.Mode.RESTORING || state.purified()) {
-            purgeMonsters(world, false);
+            if (world.getTime() % 20 == 0) {
+                purgeMonsters(world, false);
+            }
+            return;
+        }
+        if (world.getTime() % 60 != 0) {
             return;
         }
         if (!world.getGameRules().getBoolean(GameRules.DO_MOB_SPAWNING)) {
@@ -132,6 +133,15 @@ public final class BlightSpawner {
                         && !(mob instanceof TameableEntity pet && pet.isTamed()))) {
             if (InfectionManager.intensity(state, animal.getX(), animal.getZ()) >= 1.0F && random.nextInt(3) == 0) {
                 animal.convertTo(InfectedAnimals.formOf(animal.getType()), true);
+                break;
+            }
+        }
+        for (VillagerEntity villager : world.getEntitiesByClass(VillagerEntity.class,
+                player.getBoundingBox().expand(48.0), v -> v.isAlive() && !v.hasCustomName()
+                        && !BarrierPylonManager.isProtected(world, v.getX(), v.getY(), v.getZ()))) {
+            if (InfectionManager.intensity(state, villager.getX(), villager.getZ()) >= 0.85F
+                    && random.nextInt(3) == 0) {
+                InfectedVillagerEntity.convertFrom(world, villager);
                 break;
             }
         }

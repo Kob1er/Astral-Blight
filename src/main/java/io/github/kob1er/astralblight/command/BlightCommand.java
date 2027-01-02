@@ -7,6 +7,7 @@ import io.github.kob1er.astralblight.infection.InfectionManager;
 import io.github.kob1er.astralblight.infection.InfectionState;
 import io.github.kob1er.astralblight.infection.MeteorManager;
 import io.github.kob1er.astralblight.infection.MeteorShower;
+import io.github.kob1er.astralblight.infection.InfectedVillageManager;
 import io.github.kob1er.astralblight.infection.OrbitalSiegeManager;
 import io.github.kob1er.astralblight.player.CoreHint;
 import io.github.kob1er.astralblight.block.MotherCoreBlock;
@@ -127,6 +128,23 @@ public final class BlightCommand {
                                     }
                                     context.getSource().sendError(Text.translatable("command.astralblight.no_siege"));
                                     return 0;
+                                }))
+                        .then(CommandManager.literal("village")
+                                .executes(context -> {
+                                    ServerWorld overworld = overworld(context.getSource());
+                                    if (overworld == null) {
+                                        return 0;
+                                    }
+                                    BlockPos pos = InfectedVillageManager.infectNearest(overworld,
+                                            BlockPos.ofFloored(context.getSource().getPosition()));
+                                    if (pos == null) {
+                                        context.getSource().sendError(Text.translatable("command.astralblight.no_village"));
+                                        return 0;
+                                    }
+                                    context.getSource().sendFeedback(() -> Text.translatable(
+                                            "command.astralblight.village_infected",
+                                            pos.getX(), pos.getY(), pos.getZ()), false);
+                                    return 1;
                                 }))
                         .then(CommandManager.literal("status")
                                 .executes(context -> status(context.getSource())))));

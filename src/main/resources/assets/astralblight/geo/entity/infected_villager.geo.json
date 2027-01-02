@@ -1,0 +1,493 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.infected_villager",
+        "texture_width": 128,
+        "texture_height": 128,
+        "visible_bounds_width": 3,
+        "visible_bounds_height": 4,
+        "visible_bounds_offset": [
+          0,
+          1.1,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "root",
+          "pivot": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "body",
+          "parent": "root",
+          "pivot": [
+            0,
+            18,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -4,
+                12,
+                -3
+              ],
+              "size": [
+                8,
+                12,
+                6
+              ],
+              "uv": [
+                0,
+                0
+              ]
+            },
+            {
+              "origin": [
+                -4,
+                6,
+                -3
+              ],
+              "size": [
+                8,
+                6,
+                6
+              ],
+              "uv": [
+                29,
+                0
+              ]
+            },
+            {
+              "origin": [
+                -1,
+                18,
+                3
+              ],
+              "size": [
+                2,
+                3,
+                2
+              ],
+              "uv": [
+                58,
+                0
+              ],
+              "rotation": [
+                18,
+                0,
+                0
+              ],
+              "pivot": [
+                0,
+                19,
+                3
+              ]
+            },
+            {
+              "origin": [
+                -1,
+                14,
+                3
+              ],
+              "size": [
+                2,
+                3,
+                2
+              ],
+              "uv": [
+                67,
+                0
+              ],
+              "rotation": [
+                14,
+                0,
+                0
+              ],
+              "pivot": [
+                0,
+                15,
+                3
+              ]
+            }
+          ]
+        },
+        {
+          "name": "pustule",
+          "parent": "body",
+          "pivot": [
+            4,
+            22,
+            1
+          ],
+          "cubes": [
+            {
+              "origin": [
+                2,
+                20,
+                -2
+              ],
+              "size": [
+                4,
+                5,
+                5
+              ],
+              "uv": [
+                76,
+                0
+              ]
+            },
+            {
+              "origin": [
+                -5,
+                22,
+                0
+              ],
+              "size": [
+                3,
+                3,
+                3
+              ],
+              "uv": [
+                95,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "tendril_l1",
+          "parent": "body",
+          "pivot": [
+            2,
+            21,
+            3
+          ],
+          "cubes": [
+            {
+              "origin": [
+                1,
+                21,
+                2
+              ],
+              "size": [
+                2,
+                9,
+                2
+              ],
+              "uv": [
+                108,
+                0
+              ],
+              "rotation": [
+                28,
+                0,
+                26
+              ],
+              "pivot": [
+                2,
+                21,
+                3
+              ]
+            }
+          ]
+        },
+        {
+          "name": "tendril_l2",
+          "parent": "tendril_l1",
+          "pivot": [
+            5,
+            28,
+            7
+          ],
+          "cubes": [
+            {
+              "origin": [
+                4,
+                28,
+                6
+              ],
+              "size": [
+                2,
+                8,
+                2
+              ],
+              "uv": [
+                117,
+                0
+              ],
+              "rotation": [
+                -44,
+                0,
+                12
+              ],
+              "pivot": [
+                5,
+                28,
+                7
+              ]
+            }
+          ]
+        },
+        {
+          "name": "tendril_r1",
+          "parent": "body",
+          "pivot": [
+            -2,
+            21,
+            3
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -3,
+                21,
+                2
+              ],
+              "size": [
+                2,
+                9,
+                2
+              ],
+              "uv": [
+                0,
+                19
+              ],
+              "rotation": [
+                24,
+                0,
+                -28
+              ],
+              "pivot": [
+                -2,
+                21,
+                3
+              ]
+            }
+          ]
+        },
+        {
+          "name": "tendril_r2",
+          "parent": "tendril_r1",
+          "pivot": [
+            -5,
+            28,
+            6
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -6,
+                28,
+                5
+              ],
+              "size": [
+                2,
+                8,
+                2
+              ],
+              "uv": [
+                9,
+                19
+              ],
+              "rotation": [
+                -42,
+                0,
+                -12
+              ],
+              "pivot": [
+                -5,
+                28,
+                6
+              ]
+            }
+          ]
+        },
+        {
+          "name": "head",
+          "parent": "body",
+          "pivot": [
+            0,
+            24,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -4,
+                24,
+                -4
+              ],
+              "size": [
+                8,
+                10,
+                8
+              ],
+              "uv": [
+                18,
+                19
+              ]
+            },
+            {
+              "origin": [
+                -1,
+                23,
+                -6
+              ],
+              "size": [
+                2,
+                4,
+                2
+              ],
+              "uv": [
+                51,
+                19
+              ]
+            }
+          ]
+        },
+        {
+          "name": "jaw",
+          "parent": "head",
+          "pivot": [
+            0,
+            25,
+            -1
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -3,
+                23,
+                -5
+              ],
+              "size": [
+                6,
+                2,
+                4
+              ],
+              "uv": [
+                60,
+                19
+              ]
+            }
+          ]
+        },
+        {
+          "name": "arm_l",
+          "parent": "body",
+          "pivot": [
+            5,
+            22,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                4,
+                12,
+                -2
+              ],
+              "size": [
+                4,
+                12,
+                4
+              ],
+              "uv": [
+                81,
+                19
+              ]
+            }
+          ]
+        },
+        {
+          "name": "arm_r",
+          "parent": "body",
+          "pivot": [
+            -5,
+            22,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -8,
+                12,
+                -2
+              ],
+              "size": [
+                4,
+                12,
+                4
+              ],
+              "uv": [
+                98,
+                19
+              ]
+            }
+          ]
+        },
+        {
+          "name": "leg_l",
+          "parent": "root",
+          "pivot": [
+            2,
+            12,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                0,
+                0,
+                -2
+              ],
+              "size": [
+                4,
+                12,
+                4
+              ],
+              "uv": [
+                0,
+                38
+              ]
+            }
+          ]
+        },
+        {
+          "name": "leg_r",
+          "parent": "root",
+          "pivot": [
+            -2,
+            12,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -4,
+                0,
+                -2
+              ],
+              "size": [
+                4,
+                12,
+                4
+              ],
+              "uv": [
+                17,
+                38
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

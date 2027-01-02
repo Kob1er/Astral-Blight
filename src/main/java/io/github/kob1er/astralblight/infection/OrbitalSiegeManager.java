@@ -315,23 +315,17 @@ public final class OrbitalSiegeManager {
         InfectionState state = InfectionState.get(world);
         state.purified = true;
         state.markDirty();
+        InfectionManager.setMode(world, InfectionState.Mode.RESTORING);
         BlightSpawner.purgeMonsters(world, true);
-        boolean first = state.recordFinale("cleaner", starterName);
-        if (first) {
-            InfectionManager.setMode(world, InfectionState.Mode.RESTORING);
-            for (ServerPlayerEntity p : world.getPlayers()) {
-                PacketByteBuf buf = PacketByteBufs.create();
-                buf.writeFloat(0.0F);
-                ServerPlayNetworking.send(p, ModPackets.ATMOSPHERE, buf);
-            }
-            world.getServer().getPlayerManager().broadcast(
-                    Text.translatable("message.astralblight.finale_cleaner", starterName)
-                            .formatted(Formatting.AQUA), false);
-        } else {
-            world.getServer().getPlayerManager().broadcast(
-                    Text.translatable("message.astralblight.beacon_done", starterName)
-                            .formatted(Formatting.AQUA), false);
+        for (ServerPlayerEntity p : world.getPlayers()) {
+            PacketByteBuf buf = PacketByteBufs.create();
+            buf.writeFloat(0.0F);
+            ServerPlayNetworking.send(p, ModPackets.ATMOSPHERE, buf);
         }
+        boolean first = state.recordFinale("cleaner", starterName);
+        world.getServer().getPlayerManager().broadcast(
+                Text.translatable(first ? "message.astralblight.finale_cleaner" : "message.astralblight.beacon_done",
+                        starterName).formatted(Formatting.AQUA), false);
         reset();
     }
 }
