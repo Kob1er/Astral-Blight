@@ -179,7 +179,7 @@ public final class CarrierAbilities {
                 player.fallDistance = 0.0F;
             }
             if (ticks % 4 == 0) {
-                tickTendrilFlight(player, carrier);
+                tickTendrilFlight(player);
             }
             if (ticks % 10 != 0 || !player.isAlive()) {
                 continue;
@@ -207,17 +207,18 @@ public final class CarrierAbilities {
     }
 
     /**
-     * Grants native double-space creative-like flight whenever a monstrous Carrier's tentacles
-     * can reach solid blocks (within 8 blocks in any direction). Leaving solid reach drops grip.
+     * Grants native double-space creative-like flight exclusively to an undisguised Alpha
+     * whenever their tentacles can reach solid blocks (within 8 blocks in any direction).
+     * Leaving solid reach drops grip.
      */
-    private static void tickTendrilFlight(ServerPlayerEntity player, boolean carrier) {
+    private static void tickTendrilFlight(ServerPlayerEntity player) {
         UUID id = player.getUuid();
         if (player.getAbilities().creativeMode || player.isSpectator()) {
             TENDRIL_FLIGHT.remove(id);
             FLIGHT_GRACE.remove(id);
             return;
         }
-        boolean eligible = carrier && player.isAlive() && !PlayerInfection.isDisguised(player);
+        boolean eligible = PlayerInfection.isAlpha(player) && player.isAlive() && !PlayerInfection.isDisguised(player);
         boolean anchored = eligible && hasSolidAnchor(player.getServerWorld(), player);
         if (anchored) {
             FLIGHT_GRACE.put(id, 3); // 12 ticks (0.6s) grace over small gaps

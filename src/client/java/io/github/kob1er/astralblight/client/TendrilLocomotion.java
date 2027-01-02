@@ -21,7 +21,7 @@ import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 
 /**
- * Tentacle locomotion for Carriers:
+ * Tentacle locomotion (Alpha-only):
  * - Double-tap Space to toggle full 3D creative-like tentacle hover-flight (enabled by server while
  *   solid terrain is within 8 blocks).
  * - Renders 6 organic 3D tentacles reaching out from the Carrier's back and gripping nearby walls,
@@ -45,9 +45,11 @@ public final class TendrilLocomotion {
         }
         animTick++;
         ClientPlayerEntity player = client.player;
-        boolean carrierForm = ClientCarriers.showsCarrierForm(player.getUuid()) && !player.isSpectator();
+        boolean alphaForm = ClientCarriers.isAlpha(player.getUuid())
+                && ClientCarriers.showsCarrierForm(player.getUuid())
+                && !player.isSpectator();
 
-        if (!carrierForm) {
+        if (!alphaForm) {
             if (player.getStepHeight() > 0.65F) {
                 player.setStepHeight(0.6F);
             }
@@ -80,7 +82,8 @@ public final class TendrilLocomotion {
         matrices.translate(-camera.x, -camera.y, -camera.z);
 
         for (AbstractClientPlayerEntity player : context.world().getPlayers()) {
-            if (player.isInvisible() || !ClientCarriers.showsCarrierForm(player.getUuid())) {
+            if (player.isInvisible() || !ClientCarriers.isAlpha(player.getUuid())
+                    || !ClientCarriers.showsCarrierForm(player.getUuid())) {
                 continue;
             }
             boolean flying = player.getAbilities().flying;
