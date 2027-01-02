@@ -1,5 +1,6 @@
 package io.github.kob1er.astralblight.entity;
 
+import io.github.kob1er.astralblight.infection.BarrierPylonManager;
 import io.github.kob1er.astralblight.infection.InfectionManager;
 import io.github.kob1er.astralblight.infection.InfectionState;
 import io.github.kob1er.astralblight.registry.ModEntities;
@@ -181,7 +182,8 @@ public final class BlightSpawner {
             }
             int y = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
             if (Math.abs(y - center.getY()) > 14 || !world.getFluidState(new BlockPos(x, y - 1, z)).isEmpty()
-                    || !world.isSpaceEmpty(type.createSimpleBoundingBox(x + 0.5, y, z + 0.5))) {
+                    || !world.isSpaceEmpty(type.createSimpleBoundingBox(x + 0.5, y, z + 0.5))
+                    || BarrierPylonManager.isProtected(world, x + 0.5, y + 0.5, z + 0.5)) {
                 continue;
             }
             Entity entity = type.spawn(world, new BlockPos(x, y, z), SpawnReason.EVENT);

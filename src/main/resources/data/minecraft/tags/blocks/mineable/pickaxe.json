@@ -18,6 +18,7 @@
     "astralblight:blighted_furnace",
     "astralblight:reinforced_chitin",
     "astralblight:bio_grid",
-    "astralblight:orbital_beacon"
+    "astralblight:orbital_beacon",
+    "astralblight:barrier_pylon"
   ]
 }

@@ -121,6 +121,7 @@ public final class AbilityVfxRenderer {
                 case AbilityVfx.BEACON_CHARGE -> renderBeaconCharge(matrices, glow, e, time);
                 case AbilityVfx.BEACON_FIRE -> renderBeaconFire(matrices, glow, e, progress, time);
                 case AbilityVfx.SKY_CLEAR -> renderSkyClear(matrices, glow, e, progress, time);
+                case AbilityVfx.BARRIER_DOME -> renderBarrierDome(matrices, glow, e, progress, time);
                 default -> { }
             }
         }
@@ -637,6 +638,30 @@ public final class AbilityVfxRenderer {
             drawBeam(matrices, glow, e.end.add(0.0, 140.0, 0.0), e.end, 2.4 * coreFade, 68, 228, 255, coreFade * 0.9F);
             drawBeam(matrices, glow, e.end.add(0.0, 140.0, 0.0), e.end, 1.1 * coreFade, 245, 255, 255, coreFade);
         }
+    }
+
+    /** 17. Barrier Pylon 3D Dome Boundary Flash: golden-amber spherical dome showing exact protection radius. */
+    private static void renderBarrierDome(MatrixStack matrices, VertexConsumer glow, Effect e, float p, float time) {
+        float fade = p < 0.15F ? p / 0.15F : (1.0F - (p - 0.15F) / 0.85F);
+        fade = MathHelper.clamp(fade, 0.0F, 1.0F);
+        double expand = Math.min(1.0, p / 0.22);
+        double r = e.radius * (0.25 + 0.75 * Math.pow(expand, 0.45));
+        Vec3d c = e.start;
+        drawRingRibbon(matrices, glow, c.add(0.0, 0.15, 0.0), r, 0.95 * fade, 48, 255, 198, 52, fade * 0.92F);
+        drawFlatRing(matrices, glow, c.add(0.0, 0.08, 0.0), Math.max(0.2, r - 0.8), r, 48, 255, 224, 108, fade * 0.7F);
+        for (int i = 1; i <= 4; i++) {
+            double lat = i * (Math.PI * 0.46 / 4.0);
+            double rr = r * Math.cos(lat);
+            double yy = r * Math.sin(lat);
+            drawRingRibbon(matrices, glow, c.add(0.0, yy, 0.0), rr, 0.35 * fade, 40,
+                    i % 2 == 0 ? 110 : 255, i % 2 == 0 ? 236 : 204, i % 2 == 0 ? 255 : 64, fade * 0.58F);
+        }
+        double spin = time * 0.04;
+        Vec3d ax1 = new Vec3d(Math.cos(spin), 0.0, Math.sin(spin));
+        Vec3d ax2 = new Vec3d(-Math.sin(spin), 0.0, Math.cos(spin));
+        Vec3d up = new Vec3d(0.0, 1.0, 0.0);
+        drawOrientedRing(matrices, glow, c, ax1, up, r, 0.28 * fade, 44, 255, 210, 74, fade * 0.42F);
+        drawOrientedRing(matrices, glow, c, ax2, up, r, 0.28 * fade, 44, 96, 232, 255, fade * 0.32F);
     }
 
     // =========================================================================

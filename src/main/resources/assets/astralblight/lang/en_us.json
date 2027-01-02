@@ -297,5 +297,8 @@
   "item.astralblight.raw_infected_mutton": "Raw Infected Mutton",
   "item.astralblight.cooked_infected_mutton": "Cooked Infected Mutton",
   "item.astralblight.raw_infected_chicken": "Raw Infected Chicken",
-  "item.astralblight.cooked_infected_chicken": "Cooked Infected Chicken"
+  "item.astralblight.cooked_infected_chicken": "Cooked Infected Chicken",
+  "block.astralblight.barrier_pylon": "Barrier Pylon",
+  "message.astralblight.barrier_empty": "The barrier pylon needs coal or an astral crystal",
+  "message.astralblight.barrier_status": "Monster barrier: radius %s, fuel for ~%s min."
 }

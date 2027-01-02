@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "astralblight:block/barrier_pylon"
+    },
+    "lit=true": {
+      "model": "astralblight:block/barrier_pylon_on"
+    }
+  }
+}

@@ -3,6 +3,7 @@ package io.github.kob1er.astralblight.registry;
 import io.github.kob1er.astralblight.AstralBlight;
 import io.github.kob1er.astralblight.block.AcidTurretBlock;
 import io.github.kob1er.astralblight.block.AnalyzerBlock;
+import io.github.kob1er.astralblight.block.BarrierPylonBlock;
 import io.github.kob1er.astralblight.block.BioGridBlock;
 import io.github.kob1er.astralblight.block.BlightPlantBlock;
 import io.github.kob1er.astralblight.block.BlightSurfaceBlock;
@@ -84,6 +85,11 @@ public final class ModBlocks {
             new PylonBlock(AbstractBlock.Settings.copy(Blocks.IRON_BLOCK)
                     .nonOpaque()
                     .luminance(state -> state.get(PylonBlock.LIT) ? 14 : 0)));
+    public static final Block BARRIER_PYLON = registerBlock("barrier_pylon",
+            new BarrierPylonBlock(AbstractBlock.Settings.copy(Blocks.IRON_BLOCK)
+                    .strength(6.0F, 1200.0F)
+                    .nonOpaque()
+                    .luminance(state -> state.get(BarrierPylonBlock.LIT) ? 14 : 0)));
 
     public static final Block BLIGHT_FLESH = registerBlock("blight_flesh",
             new BlightSurfaceBlock(10, AbstractBlock.Settings.create()

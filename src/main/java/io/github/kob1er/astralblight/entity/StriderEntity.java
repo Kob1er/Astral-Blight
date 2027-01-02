@@ -1,5 +1,6 @@
 package io.github.kob1er.astralblight.entity;
 
+import io.github.kob1er.astralblight.infection.BarrierPylonManager;
 import io.github.kob1er.astralblight.infection.InfectionManager;
 import io.github.kob1er.astralblight.infection.InfectionState;
 import io.github.kob1er.astralblight.registry.ModSounds;
@@ -62,7 +63,8 @@ public class StriderEntity extends BlightMobEntity {
             double y = target.getY();
             double z = target.getZ() + random.nextBetween(-3, 3);
             if (world.getBlockState(BlockPos.ofFloored(x, y - 0.5, z)).isAir()
-                    || !world.isSpaceEmpty(this, getBoundingBox().offset(x - getX(), y - getY(), z - getZ()))) {
+                    || !world.isSpaceEmpty(this, getBoundingBox().offset(x - getX(), y - getY(), z - getZ()))
+                    || BarrierPylonManager.isProtected(world, x, y + 0.5, z)) {
                 continue;
             }
             world.spawnParticles(ParticleTypes.REVERSE_PORTAL, getX(), getBodyY(0.5), getZ(),

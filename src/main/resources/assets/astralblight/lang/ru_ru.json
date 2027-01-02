@@ -297,5 +297,8 @@
   "item.astralblight.raw_infected_mutton": "Сырая заражённая баранина",
   "item.astralblight.cooked_infected_mutton": "Жареная заражённая баранина",
   "item.astralblight.raw_infected_chicken": "Сырая заражённая курятина",
-  "item.astralblight.cooked_infected_chicken": "Жареная заражённая курятина"
+  "item.astralblight.cooked_infected_chicken": "Жареная заражённая курятина",
+  "block.astralblight.barrier_pylon": "Барьерный пилон",
+  "message.astralblight.barrier_empty": "Барьерному пилону нужен уголь или астральный кристалл",
+  "message.astralblight.barrier_status": "Барьер от монстров: радиус %s, топлива примерно на %s мин."
 }

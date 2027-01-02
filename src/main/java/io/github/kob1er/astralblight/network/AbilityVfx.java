@@ -26,6 +26,7 @@ public final class AbilityVfx {
     public static final int BEACON_CHARGE = 13;
     public static final int BEACON_FIRE = 14;
     public static final int SKY_CLEAR = 15;
+    public static final int BARRIER_DOME = 16;
 
     private AbilityVfx() {
     }
