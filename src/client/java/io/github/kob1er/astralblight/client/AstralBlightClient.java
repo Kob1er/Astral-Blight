@@ -97,6 +97,10 @@ public class AstralBlightClient implements ClientModInitializer {
         BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.ASTRAL_CRYSTAL_CLUSTER, RenderLayer.getCutout());
         BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.SPORE_GROWTH, RenderLayer.getCutout());
         BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.BIO_GRID, RenderLayer.getCutout());
+        BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.ANALYZER, RenderLayer.getTranslucent());
+        BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.PYLON, RenderLayer.getCutout());
+        BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.ORBITAL_BEACON, RenderLayer.getCutout());
+        BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.ACID_TURRET, RenderLayer.getCutout());
         FluidRenderHandlerRegistry.INSTANCE.register(ModFluids.STILL_ICHOR, ModFluids.FLOWING_ICHOR,
                 new SimpleFluidRenderHandler(
                         AstralBlight.id("block/ichor_still"),

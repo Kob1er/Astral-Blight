@@ -82,6 +82,7 @@ public final class ModBlocks {
             new AnalyzerBlock(AbstractBlock.Settings.copy(Blocks.IRON_BLOCK).nonOpaque()));
     public static final Block PYLON = registerBlock("cleansing_pylon",
             new PylonBlock(AbstractBlock.Settings.copy(Blocks.IRON_BLOCK)
+                    .nonOpaque()
                     .luminance(state -> state.get(PylonBlock.LIT) ? 14 : 0)));
 
     public static final Block BLIGHT_FLESH = registerBlock("blight_flesh",
@@ -125,6 +126,7 @@ public final class ModBlocks {
     public static final Block ORBITAL_BEACON = registerBlock("orbital_beacon",
             new OrbitalBeaconBlock(AbstractBlock.Settings.copy(Blocks.IRON_BLOCK)
                     .strength(8.0F, 1200.0F)
+                    .nonOpaque()
                     .luminance(state -> state.get(OrbitalBeaconBlock.LIT) ? 15 : 6)));
     public static final Block BIO_GRID = registerBlock("bio_grid",
             new BioGridBlock(AbstractBlock.Settings.create()
